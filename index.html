@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mis Notas U</title>
+<meta name="claude:search" content="Registro de notas universitarias por semestre, con ponderaciones y cálculo de la nota necesaria en el examen para aprobar con 4,0. Calculadora de promedio y seguimiento de ramos y malla.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f8;--card:#fff;--ink:#172238;--mut:#5b6780;--line:#cbd5e6;--azul:#1f4fc4;--rojo:#c42b3a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10151f;--card:#19202e;--ink:#e8edf7;--mut:#9ca8c0;--line:#33405a;--azul:#84a9ff;--rojo:#ff808b;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#10151f;--card:#19202e;--ink:#e8edf7;--mut:#9ca8c0;--line:#33405a;--azul:#84a9ff;--rojo:#ff808b;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:20px 14px 60px}
+h1,.big,summary b{font-family:'Bricolage Grotesque',system-ui,sans-serif}h1{margin:0 0 12px;font-size:2rem}
+input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 9px;min-width:0}
+button{cursor:pointer}:focus-visible{outline:2px solid var(--azul)}
+.fila{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:10px 0;padding:12px}
+summary{cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.big{font-size:1.8rem;font-weight:800;white-space:nowrap}.ok{color:var(--azul)}.mal{color:var(--rojo)}
+small{color:var(--mut)}progress{width:100%;height:14px;accent-color:var(--azul)}.pet{font-size:3rem}h2{font-size:1.2rem;margin:24px 0 4px}.ev{display:grid;grid-template-columns:1fr 70px 70px 40px;gap:6px;margin:6px 0}
+</style><script>
+// Versión para GitHub Pages: guarda en este navegador
+window.claude={use:async n=>({
+ db:{collection:()=>({doc:()=>({
+  get:async()=>{const v=localStorage.getItem("misnotas");return{exists:!!v,data:()=>({json:v})}},
+  set:async d=>localStorage.setItem("misnotas",d.json)})})},
+ user:{id:async()=>"local"},
+ downloads:{save:async({filename,data})=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data]));a.download=filename;a.click()}}
+}[n])};
+</script>
+</head><body><main>
+<h1>Mis Notas U</h1>
+<small id="estado">Cargando tus datos…</small>
+<div id="top"></div>
+<div id="app"></div>
+<div id="cal"></div>
+</main>
+<script>
+// Mallas de ejemplo: aquí los creadores agregan las reales
+const MALLAS={"Ingeniería (ejemplo)":[["Cálculo I","Álgebra I","Química General","Introducción a la Ingeniería"],["Cálculo II","Álgebra II","Física I","Programación"]],"Enfermería (ejemplo)":[["Anatomía","Biología Celular","Química"],["Fisiología","Bioquímica","Fundamentos de Enfermería"]]};
+let S={sem:0,sems:[{n:"Semestre 1",r:[]}]},ref=null,abierto=-1,borrar="",cola=Promise.resolve();
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const num=v=>{const n=parseFloat(String(v).replace(",","."));return isNaN(n)?null:n};
+const f=n=>n.toFixed(1).replace(".",",");
+const arriba=n=>Math.ceil(n*10-1e-6)/10;
+const nuevo=n=>({n,ex:30,nex:"",ev:[{n:"Prueba 1",p:35,v:""},{n:"Prueba 2",p:35,v:""},{n:"Trabajos",p:30,v:""}]});
+
+function calc(r){
+  let total=0,hecho=0,suma=0;
+  r.ev.forEach(e=>{const p=num(e.p)||0,v=num(e.v);total+=p;if(v!==null){hecho+=p;suma+=v*p}});
+  const prom=hecho?suma/hecho:null,w=(num(r.ex)||0)/100,res={prom,urg:0,cls:"",num:prom===null?"–":f(prom)};
+  if(Math.abs(total-100)>.01){res.msg=`Las ponderaciones suman ${total}%. Deben sumar 100%.`;return res}
+  if(hecho<100-.01){
+    const nec=(400-suma)/(100-hecho);
+    res.urg=nec;res.cls=nec>4?"mal":"ok";
+    res.msg=nec<=1?"Ya aseguraste presentación 4,0.":nec>7?"Ya no alcanzas presentación 4,0. Revisa las reglas de tu ramo.":`Necesitas promedio ${f(arriba(nec))} en el ${f(100-hecho)}% que falta para llegar a 4,0.`;
+    return res}
+  const pres=suma/100,nex=num(r.nex);
+  if(!w||nex!==null){
+    const fin=w?pres*(1-w)+nex*w:pres,ap=fin>=4-1e-9;
+    return {...res,num:f(fin),cls:ap?"ok":"mal",urg:ap?0:8,msg:`Nota final ${f(fin)}: ${ap?"aprobado":"reprobado"}.`}}
+  const nec=(4-pres*(1-w))/w;
+  return {...res,urg:nec,cls:nec>4?"mal":"ok",msg:nec>7?`Presentación ${f(pres)}: ni con un 7,0 en el examen llegas a 4,0.`:`Presentación ${f(pres)}. Necesitas un ${f(arriba(Math.max(1,nec)))} en el examen.`};
+}
+
+function render(){
+  const foco=document.activeElement&&document.activeElement.id,sem=S.sems[S.sem];
+  const cs=sem.r.map(calc),proms=cs.filter(c=>c.prom!==null).map(c=>c.prom);
+  const foc=cs.map((c,i)=>[c,sem.r[i]]).filter(x=>x[0].urg>4).sort((a,b)=>b[0].urg-a[0].urg);
+  const inp=(id,val,label,extra="")=>`<input id="${id}" value="${esc(val)}" aria-label="${label}" ${extra}>`;
+  $("app").innerHTML=`<div class="fila"><select id="sem" aria-label="Semestre">${S.sems.map((s,i)=>`<option value="${i}" ${i==S.sem?"selected":""}>${esc(s.n)}</option>`).join("")}</select><button id="fin" data-a="fin">${sem.done?"Semestre terminado ✓ (deshacer)":"Marcar semestre como terminado"}</button></div>
+  <p>${proms.length?`Promedio actual del semestre: <b>${f(proms.reduce((a,b)=>a+b)/proms.length)}</b><br>`:""}${foc.length?`<span class="mal">Enfócate en: ${foc.slice(0,3).map(x=>esc(x[1].n)).join(", ")}</span>`:proms.length?"Ningún ramo en alerta por ahora.":"Agrega tus ramos y anota tus notas."}</p>
+  <div class="fila"><select id="malla" aria-label="Malla">${Object.entries(MALLAS).map(([k,v])=>v.map((_,i)=>`<option value="${esc(k)}|${i}">${esc(k)}, semestre ${i+1}</option>`).join("")).join("")}</select><button id="cargar" data-a="malla">Cargar ramos</button></div>
+  ${sem.r.map((r,i)=>{const c=cs[i];return `<details data-i="${i}" ${i===abierto?"open":""}><summary><span><b>${esc(r.n)}</b><br><small>${c.msg}</small></span><span class="big ${c.prom===null?"":c.num.replace(",",".")<4?"mal":"ok"}">${c.num}</span></summary>
+  <div class="fila">${inp(`n-${i}`,r.n,"Nombre del ramo",'data-k="n"')}</div>
+  <div class="ev"><small>Evaluación</small><small>%</small><small>Nota</small></div>
+  ${r.ev.map((e,j)=>`<div class="ev">${inp(`en-${i}-${j}`,e.n,"Evaluación",`data-j="${j}" data-k="n"`)}${inp(`ep-${i}-${j}`,e.p,"Porcentaje",`data-j="${j}" data-k="p" inputmode="decimal"`)}${inp(`ev-${i}-${j}`,e.v,"Nota",`data-j="${j}" data-k="v" inputmode="decimal"`)}<button id="x-${i}-${j}" data-a="delEv" data-j="${j}" aria-label="Quitar evaluación">×</button></div>`).join("")}
+  <button id="me-${i}" data-a="ev">Agregar evaluación</button>
+  <div class="fila"><label>Examen vale % ${inp(`w-${i}`,r.ex,"Peso del examen",'data-k="ex" size="4" inputmode="decimal"')}</label><label>Nota examen ${inp(`z-${i}`,r.nex,"Nota del examen",'data-k="nex" size="4" inputmode="decimal"')}</label></div>
+  <button id="d-${i}" data-a="del">${borrar===S.sem+"-"+i?"Confirmar: quitar ramo":"Quitar ramo"}</button></details>`}).join("")}
+  <div class="fila"><input id="nuevo" placeholder="Nombre de otro ramo" aria-label="Nuevo ramo"><button id="add" data-a="add">Agregar ramo</button></div>`;
+  if(foco&&$(foco))$(foco).focus();
+  extras();
+}
+
+let descargas=null;
+const dias=d=>{const h=new Date();return Math.round((new Date(d+"T00:00")-new Date(h.getFullYear(),h.getMonth(),h.getDate()))/864e5)};
+function extras(){
+  while(S.sems.length<10)S.sems.push({n:"Semestre "+(S.sems.length+1),r:[]});
+  S.cal=S.cal||[];
+  const p=S.perfil;
+  $("app").hidden=$("cal").hidden=!p;
+  if(!p){
+    if(!$("pn"))$("top").innerHTML=`<h2>Crea tu perfil</h2><div class="fila"><input id="pn" placeholder="Tu nombre" aria-label="Tu nombre"><input id="pc" placeholder="Carrera" aria-label="Carrera"><input id="pm" placeholder="Nombre de tu mascota" aria-label="Nombre de tu mascota"><button data-a="perfil">Empezar</button></div>`;
+    return}
+  const n=S.sems.filter(s=>s.done).length,pet=["🥚","🐣","🐥","🐤","🐦","🦉"][Math.floor(n/2)];
+  $("top").innerHTML=`<p>Hola, <b>${esc(p.n)}</b>. ${esc(p.c)}</p><div class="pet" aria-hidden="true">${pet}</div><b>${esc(p.m)}</b>: ${n} de 10 semestres<progress max="10" value="${n}"></progress>`;
+  const ramos=[...new Set(S.sems[S.sem].r.map(r=>r.n))];
+  $("cal").innerHTML=`<h2>Calendario de pruebas</h2>${S.cal.map((e,i)=>{const d=dias(e.f);return `<div class="fila"><span class="${d>=0&&d<=7?"mal":""}"><b>${esc(e.t)}</b> (${esc(e.r)}), ${esc(e.f.split("-").reverse().join("/"))}: ${d<0?"ya pasó":d===0?"es hoy":d===1?"es mañana":"faltan "+d+" días"}</span>${descargas?`<button data-a="ics" data-i="${i}">Avisarme en mi calendario</button>`:""}<button data-a="delCal" data-i="${i}" aria-label="Quitar fecha">×</button></div>`}).join("")||"<small>Aún no hay fechas.</small>"}
+  <div class="fila"><input id="ct" placeholder="Prueba 1" aria-label="Nombre de la prueba"><select id="cr" aria-label="Ramo">${ramos.map(r=>`<option>${esc(r)}</option>`).join("")||"<option>General</option>"}</select><input id="cf" type="date" aria-label="Fecha"><button data-a="addCal">Agregar fecha</button></div>`;
+}
+document.querySelector("main").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const a=b.dataset.a,i=+b.dataset.i;
+  if(a==="perfil"){const n=$("pn").value.trim();if(!n)return $("pn").focus();S.perfil={n,c:$("pc").value.trim(),m:$("pm").value.trim()||"Tu mascota"}}
+  else if(a==="addCal"){const t=$("ct").value.trim(),f=$("cf").value;if(!t||!f)return;S.cal.push({t,f,r:$("cr").value});S.cal.sort((x,y)=>x.f.localeCompare(y.f))}
+  else if(a==="delCal")S.cal.splice(i,1);
+  else if(a==="ics"){
+    const v=S.cal[i],d=v.f.replace(/-/g,""),txt=(v.t+" - "+v.r).replace(/([\\;,])/g,"\\$1");
+    const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//MisNotasU//ES","BEGIN:VEVENT","UID:"+d+"-"+Date.now()+"@misnotas","DTSTAMP:"+new Date().toISOString().replace(/[-:]|\.\d{3}/g,""),"DTSTART;VALUE=DATE:"+d,"SUMMARY:"+txt,"BEGIN:VALARM","TRIGGER:-P1D","ACTION:DISPLAY","DESCRIPTION:"+txt,"END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+    descargas.save({filename:"prueba.ics",data:ics}).catch(()=>{});return}
+  else return;
+  cambio();
+});
+
+function guardar(){
+  if(!ref)return;
+  const copia=JSON.stringify(S);
+  cola=cola.then(()=>ref.set({json:copia})).then(()=>$("estado").textContent="Guardado en este navegador.").catch(()=>$("estado").textContent="No se pudo guardar el último cambio.");
+}
+const cambio=()=>{guardar();setTimeout(render,0)};
+
+$("app").addEventListener("change",e=>{
+  const t=e.target;
+  if(t.id==="sem"){S.sem=+t.value;abierto=-1;return cambio()}
+  const d=t.closest("details");if(!d)return;
+  const r=S.sems[S.sem].r[d.dataset.i],k=t.dataset.k;let v=t.value;
+  if(k!=="n"&&v!==""){
+    const n=num(v),nota=k==="v"||k==="nex";
+    if(n===null||n<(nota?1:0)||n>(nota?7:100)){t.value="";t.placeholder=nota?"1 a 7":"0 a 100";v=""}
+  }
+  (t.dataset.j!==undefined?r.ev[t.dataset.j]:r)[k]=v;cambio();
+});
+$("app").addEventListener("click",e=>{
+  const s=e.target.closest("summary");
+  if(s){const d=s.parentNode;abierto=d.open?-1:+d.dataset.i;return}
+  const b=e.target.closest("button");if(!b)return;
+  const a=b.dataset.a,rs=S.sems[S.sem].r,d=b.closest("details"),i=d?+d.dataset.i:-1;
+  if(a==="fin")S.sems[S.sem].done=!S.sems[S.sem].done;
+  if(a==="malla"){const [k,n]=$("malla").value.split("|");MALLAS[k][n].forEach(x=>{if(!rs.some(r=>r.n===x))rs.push(nuevo(x))})}
+  if(a==="add"){const n=$("nuevo").value.trim();if(!n)return;rs.push(nuevo(n));abierto=rs.length-1}
+  if(a==="ev")rs[i].ev.push({n:"Evaluación",p:0,v:""});
+  if(a==="delEv")rs[i].ev.splice(b.dataset.j,1);
+  if(a==="del"){const key=S.sem+"-"+i;if(borrar!==key){borrar=key;return render()}rs.splice(i,1);borrar="";abierto=-1}
+  cambio();
+});
+
+(async()=>{
+  if(window.claude)claude.use("downloads").then(d=>{descargas=d;if(d&&S.perfil)extras()});
+  const sinGuardar="Modo de prueba: los cambios no se guardarán.";
+  try{
+    const db=window.claude&&await claude.use("db"),user=db&&await claude.use("user");
+    const id=user&&await user.id();
+    if(!id){$("estado").textContent=sinGuardar;return render()}
+    const doc=db.collection("data/users/"+id).doc("app"),snap=await doc.get();
+    if(snap.exists)S=JSON.parse(snap.data().json);
+    extras();
+    ref=doc;$("estado").textContent="Tus notas son privadas y se guardan en este navegador.";
+  }catch(e){$("estado").textContent="No se pudieron cargar tus datos. "+sinGuardar}
+  render();
+})();
+</script></body></html>
