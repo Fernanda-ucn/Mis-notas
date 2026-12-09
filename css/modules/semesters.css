@@ -1,0 +1,11 @@
+.semester-toolbar{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin:0 0 8px}
+.semester-picker{align-items:flex-start;flex-direction:column;gap:5px;color:var(--mut);font-size:.7rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.semester-picker select{min-width:230px;color:var(--ink);font-size:.95rem;font-weight:700;letter-spacing:normal;text-transform:none}
+#fin{border-color:transparent;background:linear-gradient(120deg,#4168ef,#3157d5);color:#fff;box-shadow:0 7px 16px rgba(49,87,213,.18)}
+#fin:hover{background:#243fae;border-color:transparent}
+#app>.semester-nudge{display:flex;align-items:center;gap:10px;margin:4px 0 16px;padding:0;border:0;background:transparent;color:var(--mut);font-size:.8rem}
+.semester-nudge>span{display:inline-flex;align-items:center;gap:5px}
+.semester-nudge>span:first-child{padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.semester-nudge>span:first-child b{color:var(--ink)}
+.semester-nudge .mal{font-weight:700}
+.nudge-calm::before{content:"✦";color:var(--verde)}

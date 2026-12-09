@@ -1,0 +1,56 @@
+body{background:
+  radial-gradient(ellipse at 9% 5%,rgba(151,168,255,.2),transparent 30rem),
+  radial-gradient(ellipse at 95% 22%,rgba(153,226,255,.18),transparent 28rem),
+  var(--bg)}
+main{max-width:1120px;padding-top:28px}
+.app-header{display:flex;align-items:center;gap:14px;position:relative;margin:0 0 20px}
+.brand-mark{display:grid;place-items:center;width:50px;height:50px;border-radius:17px;background:linear-gradient(145deg,#4168ef,#253ec0);color:#fff;font:800 1.45rem "Bricolage Grotesque",system-ui,sans-serif;box-shadow:0 8px 18px rgba(49,87,213,.24);transform:rotate(-4deg)}
+.app-header h1{margin:0;font-size:clamp(1.75rem,4vw,2.25rem);letter-spacing:-.05em}
+.app-header #estado{min-height:0;margin:3px 0 0;padding:2px 9px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:.72rem}
+.header-spark{margin-left:auto;color:#8b7cf6;font-size:1.55rem}
+#top{margin:0 0 22px}
+.welcome-card{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:24px;overflow:hidden;padding:clamp(22px,4vw,34px);border:1px solid rgba(255,255,255,.35);border-radius:26px;background:linear-gradient(118deg,#263a9c 0%,#3157d5 56%,#7183ed 100%);color:#fff;box-shadow:0 18px 40px rgba(42,65,161,.2)}
+.welcome-card::before,.welcome-card::after{position:absolute;content:"";border:1px solid rgba(255,255,255,.12);border-radius:50%;pointer-events:none}
+.welcome-card::before{width:260px;height:260px;right:80px;top:-190px}
+.welcome-card::after{width:190px;height:190px;right:-110px;bottom:-130px}
+.welcome-copy{position:relative;z-index:1;min-width:0}
+.welcome-kicker{display:flex;align-items:center;gap:7px;margin:0 0 13px;color:#cbd7ff;font-size:.7rem;font-weight:800;letter-spacing:.14em}
+.welcome-kicker span{color:#ffe59b;font-size:1rem}
+.welcome-greeting{margin:0!important;color:#dce4ff;font-size:.98rem!important}
+.welcome-greeting b{color:#fff}
+.welcome-copy h2{margin:1px 0 3px;font:700 clamp(1.55rem,4vw,2.15rem)/1.15 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.035em}
+.welcome-message{margin:0 0 19px;color:#e0e7ff;font-size:.88rem}
+.journey-progress{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px;color:#e4e9ff;font-size:.76rem}
+.journey-progress strong{color:#fff}
+.welcome-card progress{height:8px;background:rgba(255,255,255,.2)}
+.welcome-card progress::-webkit-progress-bar{background:rgba(255,255,255,.2)}
+.welcome-card progress::-webkit-progress-value{background:linear-gradient(90deg,#c8d8ff,#fff)}
+.welcome-card progress::-moz-progress-bar{background:#fff}
+.journey-track{position:relative;display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px;margin-top:18px}
+.journey-track::before{position:absolute;top:13px;left:4%;right:4%;height:2px;background:rgba(255,255,255,.27);content:""}
+.journey-step,.journey-goal{position:relative;z-index:1;display:flex;min-width:0;align-items:center;flex-direction:column;gap:5px;text-align:center}
+.journey-step i,.journey-goal i{display:grid;place-items:center;width:27px;height:27px;border:1px solid rgba(255,255,255,.38);border-radius:50%;background:#3e59bd;color:#e8edff;font-size:.67rem;font-style:normal;font-weight:800}
+.journey-step.complete i{border-color:#b9f1d9;background:#d7ffec;color:#247b63}
+.journey-step.current i{border:2px solid #fff;background:#ffe69a;color:#243574;box-shadow:0 0 0 4px rgba(255,230,154,.2)}
+.journey-step small,.journey-goal small{overflow:hidden;max-width:100%;color:#d7e0ff;font-size:.56rem;white-space:nowrap;text-overflow:ellipsis}
+.journey-step.current small{color:#fff;font-weight:800}
+.journey-goal i{border-color:#ffe69a;background:#ffe69a;color:#263a9c;font-size:.9rem}
+.journey-goal small{color:#fff;font-weight:800}
+.mascot-card{position:relative;z-index:1;display:flex;min-height:200px;align-items:center;justify-content:center;flex-direction:column;align-self:stretch;overflow:hidden;border:1px solid rgba(255,255,255,.24);border-radius:23px;background:linear-gradient(150deg,rgba(255,255,255,.22),rgba(213,221,255,.1));box-shadow:inset 0 1px rgba(255,255,255,.18)}
+.mascot-glow{position:absolute;width:135px;height:135px;border-radius:50%;background:radial-gradient(circle,rgba(255,239,178,.55),rgba(255,239,178,0) 72%);transform:translateY(-13px)}
+.mascot-card .pet{position:relative;display:grid;width:104px;height:104px;margin:0 0 12px;border:1px solid rgba(255,255,255,.52);border-radius:32px;background:linear-gradient(145deg,#fff8d8,#fff);font-size:3.75rem;box-shadow:0 12px 24px rgba(29,43,117,.2);transform:rotate(4deg)}
+.mascot-name{font:700 1rem "Bricolage Grotesque",system-ui,sans-serif}
+.mascot-caption{margin-top:2px;color:#e0e7ff;font-size:.75rem}
+.profile-setup{padding:18px 20px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(135deg,var(--card),var(--lav));box-shadow:var(--sombra)}
+.profile-setup h2{margin:0 0 12px}
+.profile-local-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px;padding-top:12px;border-top:1px solid rgba(255,255,255,.24)}
+.profile-local-tools p{flex:1 1 250px;margin:0;color:#e0e7ff;font-size:.7rem;line-height:1.4}
+.profile-actions{display:flex;gap:8px;flex-wrap:wrap}
+.profile-actions button{min-height:36px;padding:6px 10px;border:1px solid rgba(255,255,255,.38);border-radius:10px;background:rgba(15,34,105,.3);color:#fff;font-size:.72rem}
+.profile-actions button:hover{border-color:#fff;background:rgba(15,34,105,.52)}
+.profile-actions button[data-a="delete-local-profile"]{border-color:rgba(255,208,208,.48);color:#ffe1e1}
+@media(max-width:620px){.profile-actions{width:100%}.profile-actions button{flex:1}}
+
+.mascot-card .orca-dashboard{width:146px;height:118px;margin:0 0 7px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;transform:none}
+.orca-dashboard svg{display:block;width:100%;height:100%;overflow:visible}
+.orca-dashboard img{display:block;width:100%;height:100%;object-fit:contain}

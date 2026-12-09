@@ -24,7 +24,18 @@ export function createLocalBackup() {
   }
 }
 
-export async function loadState() {
+export async function loadState(storageKey = LEGACY_STORAGE_KEY) {
+  if (storageKey !== LEGACY_STORAGE_KEY) {
+    try {
+      const profileState = parseState(localStorage.getItem(storageKey));
+      return profileState
+        ? { state: profileState, source: "profile-local", ref: null }
+        : { state: null, source: "none", ref: null };
+    } catch {
+      return { state: null, source: "none", ref: null };
+    }
+  }
+
   createLocalBackup();
 
   try {
@@ -75,11 +86,11 @@ export async function loadState() {
 
 let saveQueue = Promise.resolve();
 
-export function saveState(state, ref) {
+export function saveState(state, ref, storageKey = LEGACY_STORAGE_KEY) {
   const serialized = JSON.stringify(state);
   saveQueue = saveQueue
     .then(async () => {
-      localStorage.setItem(LEGACY_STORAGE_KEY, serialized);
+      localStorage.setItem(storageKey, serialized);
       if (ref) await ref.set({ json: serialized });
     })
     .catch(() => {

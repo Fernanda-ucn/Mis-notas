@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pruebas de cálculos académicos</title>
+  <style>
+    body{max-width:760px;margin:40px auto;padding:0 16px;font:16px system-ui;color:#17224d}
+    .ok{color:#23866d}.mal{color:#c83e56}li{margin:8px 0}
+  </style>
+</head>
+<body>
+  <h1>Pruebas de cálculos académicos</h1>
+  <pre id="result">Ejecutando...</pre>
+  <script type="module">
+    import { runCalculationTests } from "./tests/calculations.test.js";
+    const output = document.getElementById("result");
+    const result = runCalculationTests();
+    output.textContent = `Aprobadas: ${result.passed}\nFallidas: ${result.failed}`;
+    if (result.failures.length) output.textContent += "\n\n" + result.failures.join("\n");
+  </script>
+</body>
+</html>

@@ -1,8 +1,33 @@
-import { MALLAS, state as S } from "./state.js";
-import { calc, num, f, nuevo } from "./calculations.js";
-import { loadState, saveState } from "./storage.js";
+import { state as S, createInitialState } from "./services/state.js";
+import { loadState, saveState } from "./services/storage.js";
+import {
+  currentLocalProfile,
+  profileDataKey,
+  signOutLocalProfile,
+  deleteLocalProfile
+} from "./services/local-auth.js";
+import { createId } from "./services/academic-context.js";
+import { calculateSemesterGrades } from "./modules/grades.js";
+import { renderHome } from "./modules/home.js";
+import { renderLoginForm, handleLoginSubmit } from "./modules/login.js";
+import { renderRegistrationForm, handleCampusChange, handleRegistrationSubmit } from "./modules/registration.js";
+import { renderProfileWelcome } from "./modules/profile.js";
+import { renderDashboard } from "./modules/dashboard.js";
+import { renderCourseEntry, handleCourseAction } from "./modules/courses.js";
+import { renderGradeDetails, updateGradeInput } from "./modules/grades.js";
+import { renderSemesterJourney, renderSemesterNudge, renderSemesterToolbar } from "./modules/semesters.js";
+import { renderCalendar, handleCalendarAction } from "./modules/calendar.js";
+import { renderSectionNavigation } from "./modules/navigation.js";
+import { renderHomeDashboard } from "./modules/home-dashboard.js";
+import { renderPlanner, handlePlannerAction, handlePlannerSubmit } from "./modules/planner.js";
+import { renderHistory } from "./modules/history.js";
+import { renderCurriculum, handleCurriculumAction, handleCurriculumSubmit } from "./modules/curriculum.js";
+import { renderMentor } from "./modules/mentor.js";
+import { answerMentorQuestion } from "./services/mentor-rules.js";
+import { nuevo } from "./services/calculations.js";
+import { curriculumForProfile } from "./services/curricula.js";
+import { syncCurriculumCourses } from "./services/curriculum.js";
 
-// Mantiene la compatibilidad de GitHub Pages y el formato anterior "misnotas".
 if (!window.claude) {
   window.claude = {
     use: async name => ({
@@ -10,8 +35,8 @@ if (!window.claude) {
         collection: () => ({
           doc: () => ({
             get: async () => {
-              const v = localStorage.getItem("misnotas");
-              return { exists: !!v, data: () => ({ json: v }) };
+              const value = localStorage.getItem("misnotas");
+              return { exists: !!value, data: () => ({ json: value }) };
             },
             set: async data => localStorage.setItem("misnotas", data.json)
           })
@@ -20,232 +45,393 @@ if (!window.claude) {
       user: { id: async () => "local" },
       downloads: {
         save: async ({ filename, data }) => {
-          const a = document.createElement("a");
-          a.href = URL.createObjectURL(new Blob([data]));
-          a.download = filename;
-          a.click();
-          URL.revokeObjectURL(a.href);
+          const anchor = document.createElement("a");
+          anchor.href = URL.createObjectURL(new Blob([data]));
+          anchor.download = filename;
+          anchor.click();
+          URL.revokeObjectURL(anchor.href);
         }
       }
     }[name])
   };
 }
 
-let ref = null, descargas = null;
+let ref = null;
+let descargas = null;
 let cola = Promise.resolve();
+let accessMode = "login";
+let activeStorageKey = null;
+let activeSection = "home";
+let mentorResult = null;
 const $ = id => document.getElementById(id);
-const esc = t => String(t).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+
+function resetAppState() {
+  for (const key of Object.keys(S)) delete S[key];
+  Object.assign(S, createInitialState());
+}
+
+function ensureProfileData(profile) {
+  let changed = false;
+  if (!Array.isArray(S.tasks)) { S.tasks = []; changed = true; }
+  if (!Array.isArray(S.reviewedAlerts)) { S.reviewedAlerts = []; changed = true; }
+  if (!S.curriculum || typeof S.curriculum !== "object") {
+    S.curriculum = { program: "", courses: [] };
+    changed = true;
+  }
+  if (!Array.isArray(S.curriculum.courses)) { S.curriculum.courses = []; changed = true; }
+  if (!Array.isArray(S.sems)) { S.sems = []; changed = true; }
+  if (!Number.isInteger(S.sem) || S.sem < 0) { S.sem = 0; changed = true; }
+  while (S.sems.length <= S.sem) { S.sems.push({ n: `Semestre ${S.sems.length + 1}`, r: [] }); changed = true; }
+  if (S.curriculum.courses.length === 0) {
+    const suppliedCurriculum = curriculumForProfile(profile);
+    if (suppliedCurriculum) {
+      S.curriculum = { ...S.curriculum, ...suppliedCurriculum, program: S.curriculum.program || suppliedCurriculum.program };
+      changed = true;
+    }
+  }
+  if (syncCurriculumCourses(S)) changed = true;
+  (S.sems || []).forEach(semester => (semester.r || []).forEach(course => {
+    const embeddedExamIndex = (course.ev || []).findIndex(evaluation => evaluation.exam === true);
+    if (embeddedExamIndex < 0) return;
+    const embeddedExam = course.ev[embeddedExamIndex];
+    if (course.nex === undefined || course.nex === null || course.nex === "") {
+      course.examName = "Prueba 3";
+      course.ex = embeddedExam.p;
+      course.nex = embeddedExam.v;
+      course.ev.splice(embeddedExamIndex, 1);
+    }
+    (course.ev || []).forEach(evaluation => { delete evaluation.exam; });
+    changed = true;
+  }));
+  (S.cal || []).forEach(event => {
+    if (!event.id) { event.id = createId("event"); changed = true; }
+  });
+  return changed;
+}
+
+async function activateProfile(profile) {
+  const storageKey = profileDataKey(profile.id);
+  const loaded = await loadState(storageKey);
+  resetAppState();
+  if (loaded.state) Object.assign(S, loaded.state);
+  const needsSave = ensureProfileData(profile);
+  S.perfil = profile;
+  activeStorageKey = storageKey;
+  ref = null;
+  accessMode = "login";
+  while (S.sems.length < 10) S.sems.push({ n: "Semestre " + (S.sems.length + 1), r: [] });
+  if (!loaded.state || needsSave) await saveState(S, null, storageKey);
+}
 
 document.querySelector("#volver-arriba").addEventListener("click", () => {
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
-function render() {
-  const foco = document.activeElement && document.activeElement.id;
-  const sem = S.sems[S.sem];
-  const bloqueado = S.sem > 0 && !S.sems[S.sem - 1].done;
-  const cs = sem.r.map(calc);
-  const proms = cs.filter(c => c.prom !== null).map(c => c.prom);
-  const foc = cs.map((c, i) => [c, sem.r[i]])
-    .filter(x => x[0].urg > 4)
-    .sort((a, b) => b[0].urg - a[0].urg);
-  const inp = (id, val, label, extra = "") =>
-    `<input id="${id}" value="${esc(val)}" aria-label="${label}" ${extra}>`;
-
-  $("app").innerHTML =
-    `<div class="fila"><select id="sem" aria-label="Semestre">${S.sems.map((s, i) =>
-      `<option value="${i}" ${i == S.sem ? "selected" : ""} ${i > 0 && !S.sems[i - 1].done ? "disabled" : ""}>${esc(s.n)}${i > 0 && !S.sems[i - 1].done ? " - bloqueado" : ""}</option>`
-    ).join("")}</select><button id="fin" data-a="fin">${sem.done ? "Semestre terminado ✓ (deshacer)" : "Marcar semestre como terminado"}</button></div>
-    ${bloqueado ? `<p class="bloqueado"><b>Semestre bloqueado.</b> Primero debes marcar como terminado el semestre ${S.sem}.</p>` : ""}
-    <p>${proms.length ? `Promedio actual del semestre: <b>${f(proms.reduce((a, b) => a + b) / proms.length)}</b><br>` : ""}${foc.length ? `<span class="mal">Enfócate en: ${foc.slice(0, 3).map(x => esc(x[1].n)).join(", ")}</span>` : proms.length ? "Ningún ramo en alerta por ahora." : "Agrega tus ramos y anota tus notas."}</p>
-    <div class="fila"><select id="malla" aria-label="Malla">${Object.entries(MALLAS).map(([k, v]) =>
-      v.map((_, i) => `<option value="${esc(k)}|${i}">${esc(k)}, semestre ${i + 1}</option>`).join("")
-    ).join("")}</select><button id="cargar" data-a="malla">Cargar ramos</button></div>
-    ${sem.r.map((r, i) => {
-      const c = cs[i];
-      return `<details data-i="${i}" ${i === S.abierto ? "open" : ""}>
-        <summary><span><b>${esc(r.n)}</b><br><small>${c.msg}</small></span><span class="big ${c.prom === null ? "" : c.num.replace(",", ".") < 4 ? "mal" : "ok"}">${c.num}</span></summary>
-        <div class="fila">${inp(`n-${i}`, r.n, "Nombre del ramo", 'data-k="n"')}</div>
-        <div class="ev"><small>Evaluación</small><small>%</small><small>Nota</small></div>
-        ${r.ev.map((e, j) => `<div class="ev">${inp(`en-${i}-${j}`, e.n, "Evaluación", `data-j="${j}" data-k="n"`)}${inp(`ep-${i}-${j}`, e.p, "Porcentaje", `data-j="${j}" data-k="p" inputmode="decimal"`)}${inp(`ev-${i}-${j}`, e.v, "Nota", `data-j="${j}" data-k="v" inputmode="decimal"`)}<button id="x-${i}-${j}" data-a="delEv" data-j="${j}" aria-label="Quitar evaluación">×</button></div>`).join("")}
-        <button id="me-${i}" data-a="ev">Agregar evaluación</button>
-        <div class="fila"><label>Examen vale % ${inp(`w-${i}`, r.ex, "Peso del examen", 'data-k="ex" size="4" inputmode="decimal"')}</label><label>Nota examen ${inp(`z-${i}`, r.nex, "Nota del examen", 'data-k="nex" size="4" inputmode="decimal"')}</label></div>
-        <button id="d-${i}" data-a="del">${S.borrar === S.sem + "-" + i ? "Confirmar: quitar ramo" : "Quitar ramo"}</button>
-      </details>`;
-    }).join("")}
-    <div class="fila"><input id="nuevo" placeholder="Nombre de otro ramo" aria-label="Nuevo ramo"><button id="add" data-a="add">Agregar ramo</button></div>`;
-
-  if (foco && $(foco)) $(foco).focus();
-  extras();
+function renderAccess() {
+  document.body.classList.add("access-mode");
+  $("volver-arriba").hidden = true;
+  $("section-nav").hidden = true;
+  const form = accessMode === "register" ? renderRegistrationForm() : renderLoginForm();
+  $("top").innerHTML = renderHome(accessMode, form);
 }
 
-const dias = d => {
-  const h = new Date();
-  return Math.round((new Date(d + "T00:00") - new Date(h.getFullYear(), h.getMonth(), h.getDate())) / 864e5);
-};
+function render() {
+  if (!S.perfil) {
+    $("app").innerHTML = "";
+    $("cal").innerHTML = "";
+    extras();
+    return;
+  }
+
+  const semester = S.sems[S.sem];
+  const results = calculateSemesterGrades(semester);
+  $("app").innerHTML = "";
+  $("cal").innerHTML = "";
+  switch (activeSection) {
+    case "grades":
+      $("app").innerHTML = `${renderSemesterToolbar(S, semester)}
+        ${renderCourseEntry(S)}
+        ${semester.done ? "" : renderSemesterNudge(S, results)}
+        ${renderDashboard(semester, S.courseFilter)}
+        ${renderGradeDetails(S, semester, results)}`;
+      break;
+    case "calendar":
+      $("cal").innerHTML = renderCalendar(S, descargas);
+      break;
+    case "planner":
+      $("app").innerHTML = renderPlanner(S);
+      break;
+    case "history":
+      $("app").innerHTML = renderHistory(S);
+      break;
+    case "curriculum":
+      $("app").innerHTML = renderCurriculum(S);
+      break;
+    case "mentor":
+      $("app").innerHTML = renderMentor(S, mentorResult);
+      break;
+    case "home":
+    default:
+      $("app").innerHTML = renderHomeDashboard(S);
+  }
+  extras();
+}
 
 function extras() {
   while (S.sems.length < 10) S.sems.push({ n: "Semestre " + (S.sems.length + 1), r: [] });
   S.cal = S.cal || [];
-  const p = S.perfil;
-  $("app").hidden = $("cal").hidden = !p;
+  const profile = S.perfil;
+  $("section-nav").hidden = !profile;
+  $("app").hidden = !profile || activeSection === "calendar";
+  $("cal").hidden = !profile || activeSection !== "calendar";
+  $("estado").hidden = !profile;
+  document.body.classList.toggle("access-mode", !profile);
+  $("volver-arriba").hidden = !profile;
 
-  if (!p) {
-    if (!$("pn")) $("top").innerHTML =
-      `<h2>Crea tu perfil</h2><div class="fila"><input id="pn" placeholder="Tu nombre" aria-label="Tu nombre"><input id="pc" placeholder="Carrera" aria-label="Carrera"><input id="pm" placeholder="Nombre de tu mascota" aria-label="Nombre de tu mascota"><button data-a="perfil">Empezar</button></div>`;
+  if (!profile) {
+    renderAccess();
     return;
   }
 
-  const n = S.sems.filter(s => s.done).length;
-  const pet = ["🥚", "🐣", "🐥", "🐤", "🐦", "🦉"][Math.floor(n / 2)];
-  $("top").innerHTML =
-    `<p>Hola, <b>${esc(p.n)}</b>. ${esc(p.c)}</p><div class="pet" aria-hidden="true">${pet}</div><b>${esc(p.m)}</b>: ${n} de 10 semestres<progress max="10" value="${n}"></progress>`;
-  const ramos = [...new Set(S.sems[S.sem].r.map(r => r.n))];
-  $("cal").innerHTML =
-    `<h2>Calendario de pruebas</h2>${S.cal.map((e, i) => {
-      const d = dias(e.f);
-      return `<div class="fila"><span class="${d >= 0 && d <= 7 ? "mal" : ""}"><b>${esc(e.t)}</b> (${esc(e.r)}), ${esc(e.f.split("-").reverse().join("/"))}: ${d < 0 ? "ya pasó" : d === 0 ? "es hoy" : d === 1 ? "es mañana" : "faltan " + d + " días"}</span>${descargas ? `<button data-a="ics" data-i="${i}">Avisarme en mi calendario</button>` : ""}<button data-a="delCal" data-i="${i}" aria-label="Quitar fecha">×</button></div>`;
-    }).join("") || "<small>Aún no hay fechas.</small>"}
-    <div class="fila"><input id="ct" placeholder="Prueba 1" aria-label="Nombre de la prueba"><select id="cr" aria-label="Ramo">${ramos.map(r => `<option>${esc(r)}</option>`).join("") || "<option>General</option>"}</select><input id="cf" type="date" aria-label="Fecha"><button data-a="addCal">Agregar fecha</button></div>`;
+  $("top").innerHTML = renderProfileWelcome(
+    profile,
+    S.sems[S.sem].n,
+    renderSemesterJourney(S)
+  );
+  $("section-nav").innerHTML = renderSectionNavigation(activeSection);
 }
 
 function cambio() {
+  if (!activeStorageKey) return;
+  mentorResult = null;
   cola = cola
-    .then(() => saveState(S, ref))
+    .then(() => saveState(S, ref, activeStorageKey))
     .then(() => $("estado").textContent = "Guardado en este navegador.")
     .catch(() => $("estado").textContent = "No se pudo guardar el último cambio.");
   setTimeout(render, 0);
 }
 
-document.querySelector("main").addEventListener("click", e => {
-  const b = e.target.closest("button");
-  if (!b) return;
-  const a = b.dataset.a, i = +b.dataset.i;
+document.querySelector("main").addEventListener("click", async event => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  const action = button.dataset.a;
 
-  if (a === "perfil") {
-    const n = $("pn").value.trim();
-    if (!n) return $("pn").focus();
-    S.perfil = { n, c: $("pc").value.trim(), m: $("pm").value.trim() || "Tu mascota" };
-  } else if (a === "addCal") {
-    const t = $("ct").value.trim(), f = $("cf").value;
-    if (!t || !f) return;
-    S.cal.push({ t, f, r: $("cr").value });
-    S.cal.sort((x, y) => x.f.localeCompare(y.f));
-  } else if (a === "delCal") {
-    S.cal.splice(i, 1);
-  } else if (a === "ics") {
-    const v = S.cal[i], d = v.f.replace(/-/g, "");
-    const txt = (v.t + " - " + v.r).replace(/([\\;,])/g, "\\$1");
-    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//MisNotasU//ES",
-      "BEGIN:VEVENT", "UID:" + d + "-" + Date.now() + "@misnotas",
-      "DTSTAMP:" + new Date().toISOString().replace(/[-:]|\.\d{3}/g, ""),
-      "DTSTART;VALUE=DATE:" + d, "SUMMARY:" + txt, "BEGIN:VALARM",
-      "TRIGGER:-P1D", "ACTION:DISPLAY", "DESCRIPTION:" + txt,
-      "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
-    descargas.save({ filename: "prueba.ics", data: ics }).catch(() => {});
+  if (action === "section") {
+    activeSection = button.dataset.section;
+    render();
     return;
-  } else return;
-  cambio();
+  }
+
+  if (action === "auth-mode") {
+    accessMode = button.dataset.mode;
+    render();
+    $("auth-email").focus();
+    return;
+  }
+
+  if (action === "logout") {
+    await cola;
+    if (activeStorageKey) await saveState(S, null, activeStorageKey);
+    signOutLocalProfile();
+    activeStorageKey = null;
+    ref = null;
+    resetAppState();
+    accessMode = "login";
+    render();
+    const status = $("auth-status");
+    if (status) status.textContent = "Sesión cerrada. Tu perfil y tus datos siguen guardados en este navegador.";
+    return;
+  }
+
+  if (action === "delete-local-profile") {
+    const profile = S.perfil;
+    if (!profile || !window.confirm(`¿Eliminar el perfil de prueba de ${profile.n}? Se borrarán sus ramos, notas, evaluaciones y semestres de este navegador. Esta acción no se puede deshacer.`)) return;
+    await cola;
+    deleteLocalProfile(profile.id);
+    activeStorageKey = null;
+    ref = null;
+    resetAppState();
+    accessMode = "login";
+    render();
+    const status = $("auth-status");
+    if (status) status.textContent = "El perfil de prueba y sus datos locales se eliminaron.";
+    return;
+  }
+
+  if (action === "review-alert") {
+    if (!S.reviewedAlerts.includes(button.dataset.id)) S.reviewedAlerts.push(button.dataset.id);
+    cambio();
+    return;
+  }
+
+  if (action === "addCal") return;
+  const calendarResult = handleCalendarAction(button, S, descargas);
+  if (!calendarResult.handled) return;
+  if (calendarResult.save) cambio();
+  else if (calendarResult.render) render();
+  else if (button.dataset.a === "addCal" && !calendarResult.save) return;
 });
 
-$("app").addEventListener("change", e => {
-  const t = e.target;
-  if (t.id === "sem") {
-    const nuevoSemestre = +t.value;
-    if (nuevoSemestre > 0 && !S.sems[nuevoSemestre - 1].done) {
-      t.value = S.sem;
-      $("estado").textContent = `Debes terminar el semestre ${nuevoSemestre} antes de continuar.`;
-      return;
-    }
-    S.sem = nuevoSemestre;
+$("cal").addEventListener("submit", event => {
+  if (event.target.id !== "calendar-form") return;
+  event.preventDefault();
+  const submit = event.target.querySelector('[data-a="addCal"]');
+  const result = handleCalendarAction(submit, S, descargas);
+  if (result.save) cambio();
+});
+
+$("top").addEventListener("change", event => {
+  handleCampusChange(event);
+});
+
+$("top").addEventListener("submit", async event => {
+  const registering = Boolean(event.target.querySelector("#auth-name"));
+  const profile = registering
+    ? await handleRegistrationSubmit(event)
+    : await handleLoginSubmit(event);
+  if (!profile) return;
+  try {
+    await activateProfile(profile);
+    $("estado").textContent = "Modo de prueba local. Tus datos se guardan en este navegador.";
+    render();
+  } catch (error) {
+    signOutLocalProfile();
+    const status = $("auth-status");
+    if (status) status.textContent = error.message || "No se pudo abrir el perfil local.";
+  }
+});
+
+$("app").addEventListener("change", event => {
+  const target = event.target;
+  if (target.id === "course-filter") {
+    S.courseFilter = target.value;
+    render();
+    return;
+  }
+  if (target.id === "malla-course-to-add") {
+    const addButton = $("app").querySelector('[data-a="add-malla-course"]');
+    if (addButton) addButton.disabled = !target.value;
+    return;
+  }
+  if (target.id === "sem") {
+    const newSemester = +target.value;
+    S.sem = newSemester;
     S.abierto = -1;
     return cambio();
   }
-  const d = t.closest("details");
-  if (!d) return;
-  const r = S.sems[S.sem].r[d.dataset.i], k = t.dataset.k;
-  let v = t.value;
-  if (k !== "n" && v !== "") {
-    const n = num(v), nota = k === "v" || k === "nex";
-    if (n === null || n < (nota ? 1 : 0) || n > (nota ? 7 : 100)) {
-      t.value = "";
-      t.placeholder = nota ? "1 a 7" : "0 a 100";
-      v = "";
-    }
+  if (updateGradeInput(target, S)) {
+    cambio();
   }
-  (t.dataset.j !== undefined ? r.ev[t.dataset.j] : r)[k] = v;
-  cambio();
 });
 
-$("app").addEventListener("click", e => {
-  const s = e.target.closest("summary");
-  if (s) {
-    const d = s.parentNode;
-    S.abierto = d.open ? -1 : +d.dataset.i;
-    return;
-  }
-  const b = e.target.closest("button");
-  if (!b) return;
-  const a = b.dataset.a, rs = S.sems[S.sem].r, d = b.closest("details");
-  const i = d ? +d.dataset.i : -1;
-
-  if (a === "fin") {
-    if (S.sem > 0 && !S.sems[S.sem - 1].done) {
-      $("estado").textContent = `Primero marca como terminado el semestre ${S.sem}.`;
+$("app").addEventListener("click", event => {
+  const retakeButton = event.target.closest('[data-a="retake-course"]');
+  if (retakeButton) {
+    const name = retakeButton.dataset.name;
+    const original = Number(retakeButton.dataset.semester);
+    let target = Math.max(S.sem, original + 1);
+    while (target < S.sems.length - 1 && S.sems[target].done) target++;
+    if (S.sems[target].r.some(course => course.n.trim().toLocaleLowerCase() === name.trim().toLocaleLowerCase())) {
+      $("estado").textContent = `${name} ya está registrado en ${S.sems[target].n}.`;
       return;
     }
-    S.sems[S.sem].done = !S.sems[S.sem].done;
-  }
-  if (S.sem > 0 && !S.sems[S.sem - 1].done) {
-    $("estado").textContent = `El semestre ${S.sem + 1} está bloqueado. Termina primero el semestre ${S.sem}.`;
+    S.sems[target].r.push(nuevo(name));
+    S.sem = target;
+    S.abierto = S.sems[target].r.length - 1;
+    activeSection = "grades";
+    cambio();
     return;
   }
-  if (a === "malla") {
-    const [k, n] = $("malla").value.split("|");
-    MALLAS[k][n].forEach(x => {
-      if (!rs.some(r => r.n === x)) rs.push(nuevo(x));
-    });
+  const detailButton = event.target.closest("[data-open-detail]");
+  if (detailButton) {
+    S.abierto = +detailButton.dataset.openDetail;
+    activeSection = "grades";
+    render();
+    setTimeout(() => {
+      const detail = $("app").querySelector(`details[data-i="${S.abierto}"]`);
+      if (detail) detail.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 0);
+    return;
   }
-  if (a === "add") {
-    const n = $("nuevo").value.trim();
-    if (!n) return;
-    rs.push(nuevo(n));
-    S.abierto = rs.length - 1;
+
+  const summary = event.target.closest("summary");
+  if (summary?.parentNode.matches(".course-details > details[data-i]")) {
+    const details = summary.parentNode;
+    S.abierto = details.open ? -1 : +details.dataset.i;
+    return;
   }
-  if (a === "ev") rs[i].ev.push({ n: "Evaluación", p: 0, v: "" });
-  if (a === "delEv") rs[i].ev.splice(+b.dataset.j, 1);
-  if (a === "del") {
-    const key = S.sem + "-" + i;
-    if (S.borrar !== key) {
-      S.borrar = key;
-      return render();
+
+  const button = event.target.closest("button");
+  if (!button) return;
+  const action = button.dataset.a;
+
+  const plannerResult = handlePlannerAction(button, S);
+  if (plannerResult.handled) {
+    if (plannerResult.render) render();
+    else if (plannerResult.save) cambio();
+    return;
+  }
+  const curriculumResult = handleCurriculumAction(button, S);
+  if (curriculumResult.handled) {
+    if (curriculumResult.render) render();
+    else if (curriculumResult.save) {
+      syncCurriculumCourses(S);
+      cambio();
     }
-    rs.splice(i, 1);
-    S.borrar = "";
-    S.abierto = -1;
+    return;
   }
-  cambio();
+
+  if (action === "fin") {
+    S.sems[S.sem].done = !S.sems[S.sem].done;
+    return cambio();
+  }
+
+
+
+  const result = handleCourseAction(button, S);
+  if (!result) return;
+  if (result.render) return render();
+  if (result.save) cambio();
+});
+
+$("app").addEventListener("submit", event => {
+  if (event.target.id === "mentor-form") {
+    event.preventDefault();
+    const form = new FormData(event.target);
+    mentorResult = answerMentorQuestion(String(form.get("question") || ""), String(form.get("course") || ""), S);
+    mentorResult.question = String(form.get("question") || "");
+    mentorResult.course = String(form.get("course") || "");
+    render();
+    return;
+  }
+  const plannerSaved = handlePlannerSubmit(event, S);
+  if (plannerSaved) { cambio(); return; }
+  const curriculumResult = handleCurriculumSubmit(event, S);
+  if (curriculumResult?.save) {
+    syncCurriculumCourses(S);
+    cambio();
+  }
+  else if (curriculumResult?.render) render();
 });
 
 async function initialize() {
   if (window.claude) {
-    window.claude.use("downloads").then(d => {
-      descargas = d;
-      if (d && S.perfil) extras();
+    window.claude.use("downloads").then(downloads => {
+      descargas = downloads;
+      if (downloads && S.perfil) extras();
     }).catch(() => {});
   }
 
-  const loaded = await loadState();
-  if (loaded.state) Object.assign(S, loaded.state);
-  ref = loaded.ref;
-
-  while (S.sems.length < 10) S.sems.push({ n: "Semestre " + (S.sems.length + 1), r: [] });
-
-  while (S.sem > 0 && !S.sems[S.sem - 1].done) S.sem--;
-
-  $("estado").textContent = loaded.source === "none"
-    ? "Los cambios se guardarán en este navegador."
-    : "Tus notas son privadas y se guardan en este navegador.";
+  const profile = currentLocalProfile();
+  if (profile) {
+    await activateProfile(profile);
+    $("estado").textContent = "Modo de prueba local. Tus datos se guardan en este navegador.";
+  } else {
+    resetAppState();
+    activeStorageKey = null;
+    ref = null;
+    $("estado").textContent = "Modo de prueba local: crea un perfil o inicia sesión.";
+  }
   render();
 }
 

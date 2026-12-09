@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Prueba de integración del panel</title>
+</head>
+<body>
+  <pre id="result">Cargando panel de prueba...</pre>
+  <script>
+    const fixture = {
+      sem: 0,
+      sems: [{
+        n: "Semestre de prueba",
+        done: false,
+        r: [
+          {
+            n: "Ramo de prueba",
+            ex: 30,
+            nex: "",
+            simExam: "7",
+            minApproval: 3.95,
+            minGrade: 1,
+            maxGrade: 7,
+            targetGrade: 4.5,
+            examRule: "weighted",
+            ev: [
+              { n: "Evaluación entregada", p: 50, v: "5" },
+              { n: "Evaluación pendiente", p: 50, v: "" }
+            ]
+          },
+          {
+            n: "Ramo cerrado",
+            ex: 30,
+            nex: "5",
+            minApproval: 3.95,
+            minGrade: 1,
+            maxGrade: 7,
+            targetGrade: 4.5,
+            examRule: "weighted",
+            closed: true,
+            ev: [
+              { n: "Prueba 1", p: 50, v: "5" },
+              { n: "Prueba 2", p: 50, v: "6" }
+            ]
+          }
+        ]
+      }],
+      cal: [],
+      perfil: { n: "Estudiante de prueba", c: "Carrera de prueba", m: "Mascota de prueba" }
+    };
+    localStorage.setItem("misnotas", JSON.stringify(fixture));
+
+    const frame = document.createElement("iframe");
+    frame.src = "../index.html";
+    frame.title = "Aplicación con datos de prueba";
+    document.body.appendChild(frame);
+
+    frame.addEventListener("load", () => {
+      setTimeout(() => {
+        const doc = frame.contentDocument;
+        const failures = [];
+        if (!doc.querySelector(".overview")) failures.push("No se renderizó el panel general.");
+        const cards = doc.querySelectorAll(".course-overview-card");
+        if (cards.length !== 2) failures.push("No se mostraron todos los ramos almacenados.");
+        if (!cards[0]?.querySelector(".course-status.in-progress")) failures.push("El estado oficial del ramo no quedó en curso.");
+        if (!cards[0]?.querySelector(".grade-chip.official")) failures.push("No se marcó la nota oficial con verde.");
+        if (!cards[0]?.querySelector(".grade-chip.simulated")) failures.push("No se mostró la nota simulada en rosado.");
+        if (cards[0]?.querySelector(".course-status.approved")) failures.push("La simulación alteró el estado oficial.");
+        if (!cards[1]?.querySelector(".grade-chip.closed-grade")) failures.push("No se coloreó la nota final cerrada en celeste.");
+
+        const saved = JSON.parse(localStorage.getItem("misnotas"));
+        const course = saved.sems[0].r[0];
+        if (course.nex !== "") failures.push("La simulación alteró la nota oficial del examen.");
+        if (course.ev[0].v !== "5") failures.push("La simulación alteró una nota oficial guardada.");
+
+        const filter = doc.getElementById("course-filter");
+        filter.value = "approved";
+        filter.dispatchEvent(new Event("change", { bubbles: true }));
+        setTimeout(() => {
+          if (doc.querySelectorAll(".course-overview-card").length !== 1) failures.push("El filtro de aprobados no funciona.");
+          const output = document.getElementById("result");
+          output.textContent = failures.length
+            ? `Fallidas: ${failures.length}\n${failures.join("\n")}`
+            : "Aprobadas: 1\nFallidas: 0\nEl panel, filtros y colores muestran resultados oficiales y simulados por separado.";
+        }, 100);
+      }, 500);
+    }, { once: true });
+  </script>
+</body>
+</html>

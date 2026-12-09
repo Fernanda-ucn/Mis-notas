@@ -1,0 +1,47 @@
+@media(max-width:760px){
+  main{padding-top:20px}
+  .welcome-card{grid-template-columns:minmax(0,1fr) 140px;gap:14px}
+  .mascot-card{min-height:175px}
+  .mascot-card .pet{width:82px;height:82px;border-radius:26px;font-size:3rem}
+  .secondary-tools{grid-template-columns:1fr}
+  .secondary-tools .fila,.secondary-tools .fila:last-child{grid-column:1;justify-content:flex-start}
+}
+@media(max-width:560px){
+  .app-header{gap:10px;margin-bottom:14px}
+  .brand-mark{width:42px;height:42px;border-radius:14px}
+  .header-spark{font-size:1.2rem}
+  .welcome-card{grid-template-columns:minmax(0,1fr) 92px;gap:10px;padding:19px 15px;border-radius:21px}
+  .welcome-kicker{font-size:.58rem}
+  .welcome-copy h2{font-size:1.4rem}
+  .welcome-message{font-size:.75rem}
+  .mascot-card{min-height:144px;border-radius:17px}
+  .mascot-card .pet{width:62px;height:62px;margin-bottom:7px;border-radius:20px;font-size:2.35rem}
+  .mascot-name{max-width:100%;overflow:hidden;font-size:.78rem;text-overflow:ellipsis;white-space:nowrap}
+  .mascot-caption{font-size:.65rem}
+  .journey-track{grid-template-columns:repeat(11,minmax(0,1fr));gap:1px;margin-top:14px}
+  .journey-track::before{top:11px}
+  .journey-step i,.journey-goal i{width:23px;height:23px;font-size:.58rem}
+  .journey-step small,.journey-goal small{font-size:.49rem}
+  .semester-toolbar{align-items:stretch;flex-direction:column}
+  .semester-picker select{width:100%;min-width:0}
+  .overview{border-radius:19px}
+  .overview-heading{gap:10px}
+  .overview-summary{grid-template-columns:1fr}
+  .overview-summary{gap:14px;padding:14px}
+  .overview-average{min-height:60px}
+  .course-overview-list{gap:10px}
+  .course-overview-card{padding:14px}
+  .secondary-tools{padding:15px;border-radius:16px}
+  .secondary-tools .fila{align-items:stretch}
+  .secondary-tools select,.secondary-tools input,.secondary-tools button{width:100%;max-width:none}
+  .section-heading{margin-top:4px}
+}
+@media(max-width:360px){
+  .welcome-card{grid-template-columns:minmax(0,1fr) 78px;padding:16px 12px}
+  .mascot-card{min-height:132px}
+  .mascot-card .pet{width:54px;height:54px;font-size:2rem}
+  .journey-step small,.journey-goal small{font-size:.43rem}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important}
+}
