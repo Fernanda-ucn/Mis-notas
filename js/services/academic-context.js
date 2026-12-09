@@ -1,4 +1,4 @@
-import { getSemesterCourseOverview } from "./semester-grades.js?v=20261209-3";
+import { getSemesterCourseOverview } from "./semester-grades.js?v=20261209-4";
 
 export function localDateISO(date = new Date()) {
   const year = date.getFullYear();
@@ -38,37 +38,18 @@ export function uniqueCourseNames(state) {
   const activeSemesterIndex = state.enrollmentSem ?? state.sem;
   const semester = state.sems?.[activeSemesterIndex];
   if (!semester) return [];
-  const normalize = value => String(value || "").trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase();
-  const curriculumCourses = (state.curriculum?.courses || [])
-    .filter(course => Number(course.semester) === Number(activeSemesterIndex) + 1)
-    .map(curriculumCourse => {
-      const enrolledCourse = (semester.r || []).find(course =>
-        course.curriculumCourseId === curriculumCourse.id || normalize(course.n) === normalize(curriculumCourse.name)
-      );
-      return { name: enrolledCourse?.n || curriculumCourse.name, curriculumCourse, enrolledCourse };
-    });
-  const enrolledNames = new Set(curriculumCourses.map(item => normalize(item.name)));
-  const manualCourses = (semester.r || [])
-    .filter(course => !enrolledNames.has(normalize(course.n)))
-    .map(course => ({ name: course.n, enrolledCourse: course }));
-  const candidates = [...curriculumCourses, ...manualCourses];
-
-  return [...new Set(candidates.filter(candidate => {
-    const attempt = candidate.enrolledCourse;
-    if (attempt) {
-      const overview = getSemesterCourseOverview(attempt, semester);
+  const actualEnrollment = course => !course.plannedFromCurriculum || course.curriculumEnrollment === true ||
+    course.historicalFinalGrade !== undefined && course.historicalFinalGrade !== "" ||
+    course.nex !== undefined && course.nex !== "" || course.closed === true ||
+    (course.ev || []).some(evaluation => evaluation.v !== undefined && evaluation.v !== "");
+  return [...new Set((semester.r || [])
+    .filter(actualEnrollment)
+    .filter(course => {
+      const overview = getSemesterCourseOverview(course, semester);
       return !(overview.status === "approved" && overview.finalGradeIsClosed);
-    }
-    const attempts = allCourseAttempts(state).filter(item =>
-      candidate.curriculumCourse?.id
-        ? item.course.curriculumCourseId === candidate.curriculumCourse.id
-        : normalize(item.course.n) === normalize(candidate.name)
-    ).sort((a, b) => b.semesterIndex - a.semesterIndex);
-    if (!attempts.length) return true;
-    const latest = attempts[0];
-    const overview = getSemesterCourseOverview(latest.course, latest.semester);
-    return !(overview.status === "approved" && overview.finalGradeIsClosed);
-  }).map(candidate => candidate.name).filter(Boolean))];
+    })
+    .map(course => course.n)
+    .filter(Boolean))];
 }
 
 export function calendarEventId(event, index = 0) {

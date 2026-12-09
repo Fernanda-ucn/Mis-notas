@@ -1,5 +1,5 @@
-import { calendarEventId, createId, daysUntil, localDateISO, uniqueCourseNames } from "../services/academic-context.js?v=20261209-3";
-import { esc } from "./html.js?v=20261209-3";
+import { calendarEventId, createId, daysUntil, localDateISO, uniqueCourseNames } from "../services/academic-context.js?v=20261209-4";
+import { esc } from "./html.js?v=20261209-4";
 
 const priorities = { high: "Alta", medium: "Media", low: "Baja" };
 const dateLabel = date => date ? date.split("-").reverse().join("/") : "Sin fecha";
@@ -45,7 +45,7 @@ export function renderPlanner(state) {
       <label>Evaluación del calendario (opcional)<select name="calendarEventId"><option value="">Sin relación</option>${eventOptions}</select></label>
       <div class="planner-form-actions"><button type="submit" class="primary-action">${editing ? "Guardar cambios" : "Agregar tarea"}</button>${editing ? `<button type="button" data-a="task-cancel-edit">Cancelar</button>` : ""}</div>
     </form>
-    ${courses.length ? "" : `<p class="empty-state">Agrega primero un ramo en la pestaña Notas para poder asignar tareas.</p>`}
+    ${courses.length ? "" : `<p class="empty-state">Inscríbete en los ramos que cursas desde Malla para poder asignarles tareas.</p>`}
     <section class="planner-task-group"><h3>Hoy</h3>${sort(dueToday).map(task => renderTask(task, state)).join("") || `<p class="empty-state">No tienes tareas pendientes para hoy.</p>`}</section>
     <section class="planner-task-group"><h3>Resto de la semana</h3>${sort(dueWeek).map(task => renderTask(task, state)).join("") || `<p class="empty-state">No hay tareas con fecha límite en los próximos siete días.</p>`}</section>
     ${later.length ? `<section class="planner-task-group"><h3>Otras tareas pendientes</h3>${sort(later).map(task => renderTask(task, state)).join("")}</section>` : ""}

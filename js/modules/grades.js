@@ -1,6 +1,6 @@
-import { calc, num, f } from "../services/calculations.js?v=20261209-3";
-import { esc } from "./html.js?v=20261209-3";
-import { getSemesterCourseOverview } from "../services/semester-grades.js?v=20261209-3";
+import { calc, num, f } from "../services/calculations.js?v=20261209-4";
+import { esc } from "./html.js?v=20261209-4";
+import { getSemesterCourseOverview } from "../services/semester-grades.js?v=20261209-4";
 
 const input = (id, value, label, extra = "") =>
   `<input id="${id}" value="${esc(value)}" aria-label="${label}" ${extra}>`;

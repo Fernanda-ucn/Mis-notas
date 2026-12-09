@@ -1,5 +1,6 @@
-import { esc } from "./html.js?v=20261209-3";
-import { f } from "../services/calculations.js?v=20261209-3";
+import { esc } from "./html.js?v=20261209-4";
+import { f } from "../services/calculations.js?v=20261209-4";
+import { curriculumProgress, curriculumStatus } from "../services/curriculum.js?v=20261209-4";
 
 export function renderSemesterToolbar(state, semester) {
   return `<section class="semester-toolbar"><label class="semester-picker"><span>Semestre para editar notas</span><select id="sem" aria-label="Semestre para editar notas">${state.sems.map((item, index) =>
@@ -17,12 +18,21 @@ export function renderSemesterNudge(state, results) {
 
 export function renderSemesterJourney(state) {
   const currentSemester = state.enrollmentSem ?? state.sem;
-  const completed = state.sems.filter(semester => semester.done).length;
+  const curriculumCourses = state.curriculum?.courses || [];
+  const hasCurriculum = curriculumCourses.length > 0;
+  const progress = curriculumProgress(state.curriculum, state);
+  const completedSemesters = new Set([...new Set(curriculumCourses.map(course => Number(course.semester) || 1))]
+    .filter(semester => curriculumCourses.filter(course => Number(course.semester) === semester).every(course => curriculumStatus(course, state) === "approved")));
+  const completed = hasCurriculum ? completedSemesters.size : state.sems.filter(semester => semester.done).length;
   const journey = state.sems.slice(0, 10).map((semester, index) => {
-    const stepState = semester.done ? "complete" : index === currentSemester ? "current" : "future";
-    return `<span class="journey-step ${stepState}" aria-label="${esc(semester.n)}${semester.done ? ", terminado" : index === currentSemester ? ", actual" : ""}"><i>${semester.done ? "✓" : index + 1}</i><small>${index === currentSemester ? "Actual" : "Sem " + (index + 1)}</small></span>`;
+    const isComplete = hasCurriculum ? completedSemesters.has(index + 1) : semester.done;
+    const stepState = isComplete ? "complete" : index === currentSemester ? "current" : "future";
+    return `<span class="journey-step ${stepState}" aria-label="${esc(semester.n)}${isComplete ? ", ramos de malla aprobados" : index === currentSemester ? ", actual" : ""}"><i>${isComplete ? "✓" : index + 1}</i><small>${index === currentSemester ? "Actual" : "Sem " + (index + 1)}</small></span>`;
   }).join("");
-  return `<div class="journey-progress"><span>${completed} de 10 semestres completados</span><strong>${Math.round(completed / 10 * 100)}%</strong></div>
-    <progress max="10" value="${completed}" aria-label="${completed} de 10 semestres completados"></progress>
+  const progressLabel = hasCurriculum ? `${progress.approved} de ${progress.total} ramos aprobados` : `${completed} semestres marcados como terminados`;
+  const progressValue = hasCurriculum ? progress.approved : completed;
+  const progressMax = hasCurriculum ? progress.total : 10;
+  return `<div class="journey-progress"><span>${progressLabel}</span><strong>${Math.round(progressValue / progressMax * 100)}%</strong></div>
+    <progress max="${progressMax}" value="${progressValue}" aria-label="${progressLabel}"></progress>
     <div class="journey-track" aria-label="Recorrido de 10 semestres hasta la meta">${journey}<span class="journey-goal"><i aria-hidden="true">✦</i><small>Meta</small></span></div>`;
 }

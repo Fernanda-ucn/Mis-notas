@@ -1,9 +1,9 @@
-import { createId } from "../services/academic-context.js?v=20261209-3";
-import { nuevo } from "../services/calculations.js?v=20261209-3";
-import { curriculumPrerequisiteInfo, curriculumProgress, curriculumStatus } from "../services/curriculum.js?v=20261209-3";
-import { esc } from "./html.js?v=20261209-3";
+import { createId } from "../services/academic-context.js?v=20261209-4";
+import { nuevo } from "../services/calculations.js?v=20261209-4";
+import { curriculumCourseAttempts, curriculumPrerequisiteInfo, curriculumProgress, curriculumStatus, isRealCurriculumAttempt } from "../services/curriculum.js?v=20261209-4";
+import { esc } from "./html.js?v=20261209-4";
 
-const statusLabels = { approved: "Aprobado", "in-progress": "En curso", pending: "Pendiente", failed: "Reprobado" };
+const statusLabels = { approved: "Aprobado", "in-progress": "Inscrito", pending: "Pendiente", failed: "Reprobado · por repetir", available: "Disponible", blocked: "Bloqueado por prerrequisito", unknown: "Revisar prerrequisitos", "attempt-limit": "Revisar oportunidades" };
 
 function courseEditor(course = {}) {
   const id = course.id || "";
@@ -20,6 +20,7 @@ export function renderCurriculum(state) {
   const curriculum = state.curriculum;
   const courses = curriculum.courses || [];
   const progress = curriculumProgress(curriculum, state);
+  const maxAttempts = Number(curriculum.rules?.maxAttempts) || "";
   const enrollmentIndex = state.enrollmentSem ?? state.sem;
   const enrollmentSemester = state.sems[enrollmentIndex];
   const semesters = [...new Set(courses.map(course => Number(course.semester) || 1))].sort((a, b) => a - b);
@@ -29,18 +30,27 @@ export function renderCurriculum(state) {
     <form id="curriculum-program-form" class="curriculum-program-form"><label>Nombre de tu plan o carrera<input name="program" value="${esc(curriculum.program || "")}" placeholder="Opcional"></label><button type="submit">Guardar nombre</button></form>
     <p class="curriculum-enrollment-hint">Selecciona el semestre que cursas en el encabezado. Puedes llevar ramos pendientes de otros semestres sin cambiar su ubicación oficial en la malla.</p>
     ${courses.length ? `<div class="curriculum-progress"><span>Ramos aprobados de tu malla</span><strong>${progress.approved} / ${progress.total}</strong><progress max="${progress.total}" value="${progress.approved}"></progress></div>` : `<p class="empty-state">Tu malla está por configurar. Agrega los ramos y prerrequisitos tal como aparecen en tu plan oficial.</p>`}
+    ${courses.length ? `<div class="curriculum-status-counts"><span>Aprobados <b>${progress.approved}</b></span><span>Inscritos <b>${progress["in-progress"]}</b></span><span>Por repetir <b>${progress.failed}</b></span><span>Bloqueados <b>${progress.blocked}</b></span><span>Por verificar <b>${progress.unknown}</b></span><span>Disponibles <b>${progress.available}</b></span></div>` : ""}
+    <details class="curriculum-rules"><summary>Reglas académicas configurables</summary><p>Las oportunidades de cursado dependen de tu reglamento y carrera. Déjalo vacío si no tienes confirmado un máximo; Arco no supone un límite.</p><form id="curriculum-rules-form"><label>Máximo de intentos, si está establecido<input name="maxAttempts" type="number" min="1" step="1" value="${esc(maxAttempts)}" placeholder="Sin configurar"></label><button type="submit">Guardar regla</button></form></details>
     ${semesters.map(semester => `<section class="curriculum-semester"><h3>Semestre ${semester}</h3>${courses.filter(course => Number(course.semester) === semester).map(course => {
-      const status = curriculumStatus(course.name, state);
+      const attempts = curriculumCourseAttempts(course, state);
+      const status = curriculumStatus(course, state);
       const prerequisiteInfo = curriculumPrerequisiteInfo(course, curriculum, state);
       const normalize = value => String(value || "").trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase();
-      const alreadyEnrolled = (enrollmentSemester?.r || []).some(entry => entry.curriculumCourseId === course.id || normalize(entry.n) === normalize(course.name));
-      const latestAttempt = [...state.sems].map((semester, index) => ({ semester, index })).reverse().find(({ semester }) => (semester.r || []).some(entry => entry.n.trim().toLocaleLowerCase() === course.name.trim().toLocaleLowerCase()));
-      return `<article class="curriculum-course"><div class="curriculum-course-heading"><strong>${esc(course.name)}</strong><span class="course-status ${status === "in-progress" ? "in-progress" : status}">${statusLabels[status]}</span></div>
+      const alreadyEnrolled = attempts.some(attempt => attempt.semesterIndex === enrollmentIndex);
+      const latestAttempt = attempts[attempts.length - 1];
+      const displayStatus = status === "available" && prerequisiteInfo.blockers.length ? "blocked" : status === "available" && prerequisiteInfo.missing.length ? "unknown" : status;
+      const canEnroll = status === "available" && prerequisiteInfo.blockers.length === 0 && prerequisiteInfo.missing.length === 0;
+      const canRetake = status === "failed" && prerequisiteInfo.blockers.length === 0 && prerequisiteInfo.missing.length === 0;
+      return `<article class="curriculum-course"><div class="curriculum-course-heading"><strong>${esc(course.name)}</strong><span class="course-status ${displayStatus === "in-progress" ? "in-progress" : displayStatus}">${statusLabels[displayStatus]}</span></div>
+        <p class="curriculum-course-location">Ubicación sugerida en la malla: Semestre ${esc(course.semester)}</p>
         ${course.prerequisites?.length ? `<p class="curriculum-prerequisites">Prerrequisitos: ${course.prerequisites.map(esc).join(", ")}</p>` : `<p class="curriculum-prerequisites">Sin prerrequisitos ingresados.</p>`}
         ${prerequisiteInfo.blockers.length ? `<p class="curriculum-blocked">Podría estar bloqueado hasta aprobar: ${prerequisiteInfo.blockers.map(esc).join(", ")}.</p>` : ""}
         ${prerequisiteInfo.missing.length ? `<p class="curriculum-unknown">No se puede comprobar este prerrequisito porque no está en tu malla: ${prerequisiteInfo.missing.map(esc).join(", ")}.</p>` : ""}
-        ${!enrollmentSemester?.done && !alreadyEnrolled && status !== "approved" && status !== "failed" ? `<button type="button" class="curriculum-enroll-action" data-a="enroll-curriculum-course" data-id="${esc(course.id)}">Cursar en ${esc(enrollmentSemester?.n || `Semestre ${enrollmentIndex + 1}`)}</button>` : ""}
-        ${!enrollmentSemester?.done && status === "failed" && latestAttempt && !alreadyEnrolled ? `<p class="curriculum-blocked">Este ramo reprobado sigue pendiente para volver a cursar.</p><button type="button" data-a="retake-course" data-name="${esc(course.name)}" data-semester="${latestAttempt.index}">Volver a cursar en ${esc(enrollmentSemester?.n || `Semestre ${enrollmentIndex + 1}`)}</button>` : ""}
+        ${status === "attempt-limit" ? `<p class="curriculum-blocked">Se alcanzó el máximo de ${esc(maxAttempts)} intento(s) que configuraste. Revisa las oportunidades que permite tu reglamento antes de inscribirlo nuevamente.</p>` : ""}
+        ${!enrollmentSemester?.done && !alreadyEnrolled && canEnroll ? `<button type="button" class="curriculum-enroll-action" data-a="enroll-curriculum-course" data-id="${esc(course.id)}">Inscribir en ${esc(enrollmentSemester?.n || `Semestre ${enrollmentIndex + 1}`)}</button>` : ""}
+        ${!enrollmentSemester?.done && !alreadyEnrolled && canRetake && latestAttempt ? `<p class="curriculum-blocked">Este ramo reprobado sigue pendiente por aprobar.</p><button type="button" data-a="retake-course" data-name="${esc(course.name)}" data-semester="${latestAttempt.semesterIndex}">Volver a cursar en ${esc(enrollmentSemester?.n || `Semestre ${enrollmentIndex + 1}`)}</button>` : ""}
+        ${attempts.length ? `<details class="curriculum-attempt-history"><summary>Ver ${attempts.length} intento${attempts.length === 1 ? "" : "s"}</summary><ol>${attempts.map((attempt, index) => `<li><strong>Intento ${index + 1}</strong><span>Cursado en ${esc(attempt.semester.n)}</span><span>${statusLabels[attempt.overview.finalGradeIsClosed ? attempt.overview.status : "in-progress"]}${attempt.overview.finalGrade === null ? "" : ` · ${attempt.overview.result.num}`}</span></li>`).join("")}</ol></details>` : `<p class="curriculum-no-attempts">Sin intentos registrados.</p>`}
         ${state.curriculumEditId === course.id ? courseEditor(course) : `<div class="curriculum-course-actions"><button type="button" data-a="edit-curriculum-course" data-id="${esc(course.id)}">Editar</button><button type="button" data-a="delete-curriculum-course" data-id="${esc(course.id)}">Quitar de la malla</button></div>`}
       </article>`;
     }).join("")}</section>`).join("")}
@@ -50,6 +60,19 @@ export function renderCurriculum(state) {
 
 export function handleCurriculumSubmit(event, state) {
   const formId = event.target.getAttribute("id");
+  if (formId === "curriculum-rules-form") {
+    event.preventDefault();
+    const fields = new FormData(event.target);
+    const rawMax = String(fields.get("maxAttempts") || "").trim();
+    const maxAttempts = rawMax === "" ? "" : Number(rawMax);
+    if (maxAttempts !== "" && (!Number.isInteger(maxAttempts) || maxAttempts < 1)) {
+      const status = document.getElementById("curriculum-status");
+      if (status) status.textContent = "Ingresa un número entero válido o deja el límite sin configurar.";
+      return { handled: true, save: false };
+    }
+    state.curriculum.rules = { ...(state.curriculum.rules || {}), maxAttempts };
+    return { handled: true, save: true };
+  }
   if (formId === "curriculum-program-form") {
     event.preventDefault();
     state.curriculum.program = String(new FormData(event.target).get("program") || "").trim();
@@ -88,7 +111,11 @@ export function handleCurriculumAction(button, state) {
     const semesterIndex = state.enrollmentSem ?? state.sem;
     const semester = state.sems[semesterIndex];
     const normalize = value => String(value || "").trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase();
-    if (!semester || semester.done || semester.r.some(item => item.curriculumCourseId === course.id || normalize(item.n) === normalize(course.name))) {
+    const prerequisiteInfo = curriculumPrerequisiteInfo(course, state.curriculum, state);
+    if (curriculumStatus(course, state) !== "available" || prerequisiteInfo.blockers.length || prerequisiteInfo.missing.length) {
+      return { handled: true, render: true };
+    }
+    if (!semester || semester.done || semester.r.some(item => isRealCurriculumAttempt(item) && (item.curriculumCourseId === course.id || normalize(item.n) === normalize(course.name)))) {
       return { handled: true, render: true };
     }
     semester.r.push({ ...nuevo(course.name), curriculumCourseId: course.id, curriculumEnrollment: true });

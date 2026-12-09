@@ -1,13 +1,19 @@
-import { nuevo } from "./calculations.js?v=20261209-3";
-import { createId } from "./academic-context.js?v=20261209-3";
-import { getSemesterCourseOverview } from "./semester-grades.js?v=20261209-3";
+import { nuevo } from "./calculations.js?v=20261209-4";
+import { createId } from "./academic-context.js?v=20261209-4";
+import { getSemesterCourseOverview } from "./semester-grades.js?v=20261209-4";
 
 const normalize = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLocaleLowerCase();
 
 function hasRecordedGrades(course) {
   return course.historicalFinalGrade !== undefined && course.historicalFinalGrade !== "" ||
     course.nex !== undefined && course.nex !== "" ||
+    course.recoveryGrade !== undefined && course.recoveryGrade !== "" ||
+    course.closed === true || course.curriculumEnrollment === true ||
     (course.ev || []).some(evaluation => evaluation.v !== undefined && evaluation.v !== "");
+}
+
+export function isRealCurriculumAttempt(course) {
+  return !course.plannedFromCurriculum || hasRecordedGrades(course);
 }
 
 export function syncCurriculumCourses(state) {
@@ -93,32 +99,59 @@ export function syncCurriculumCourses(state) {
   return changed;
 }
 
+export function curriculumCourseAttempts(curriculumCourse, state) {
+  const normalized = normalize(curriculumCourse?.name);
+  if (!normalized) return [];
+  return (state.sems || []).flatMap((semester, semesterIndex) => (semester.r || [])
+    .filter(course => isRealCurriculumAttempt(course) && (
+      (curriculumCourse.id && course.curriculumCourseId === curriculumCourse.id) || normalize(course.n) === normalized
+    ))
+    .map(course => ({ course, semester, semesterIndex, overview: getSemesterCourseOverview(course, semester) })))
+    .sort((a, b) => a.semesterIndex - b.semesterIndex);
+}
+
 export function curriculumStatus(courseName, state) {
-  const normalized = String(courseName || "").trim().toLocaleLowerCase();
-  const attempts = (state.sems || []).flatMap((semester, semesterIndex) => (semester.r || [])
-    .filter(course => String(course.n || "").trim().toLocaleLowerCase() === normalized)
-    .map(course => ({ course, semester, semesterIndex })));
-  if (!attempts.length) return "pending";
-  const latest = attempts.sort((a, b) => b.semesterIndex - a.semesterIndex)[0];
-  if (!latest.semester.done) {
-    if (latest.course.plannedFromCurriculum && latest.semesterIndex !== (state.enrollmentSem ?? state.sem)) return "pending";
-    return "in-progress";
-  }
-  const result = getSemesterCourseOverview(latest.course, latest.semester);
-  return result.status;
+  const curriculumCourse = typeof courseName === "object"
+    ? courseName
+    : (state.curriculum?.courses || []).find(course => normalize(course.name) === normalize(courseName)) || { name: courseName };
+  const attempts = curriculumCourseAttempts(curriculumCourse, state);
+  if (!attempts.length) return "available";
+  const latest = attempts[attempts.length - 1];
+  const latestStatus = latest.overview.finalGradeIsClosed ? latest.overview.status : latest.semester.done ? "pending" : "in-progress";
+  const maxAttempts = Number(state.curriculum?.rules?.maxAttempts);
+  return latestStatus === "failed" && Number.isInteger(maxAttempts) && maxAttempts > 0 && attempts.length >= maxAttempts
+    ? "attempt-limit"
+    : latestStatus;
 }
 
 export function curriculumPrerequisiteInfo(curriculumCourse, curriculum, state) {
-  const known = new Set((curriculum.courses || []).map(course => course.name.trim().toLocaleLowerCase()));
-  const missing = (curriculumCourse.prerequisites || []).filter(name => !known.has(name.trim().toLocaleLowerCase()));
+  const known = new Set((curriculum.courses || []).map(course => normalize(course.name)));
+  const missing = (curriculumCourse.prerequisites || []).filter(name => !known.has(normalize(name)));
   const blockers = (curriculumCourse.prerequisites || [])
-    .filter(name => known.has(name.trim().toLocaleLowerCase()))
+    .filter(name => known.has(normalize(name)))
     .filter(name => curriculumStatus(name, state) !== "approved");
   return { missing, blockers };
 }
 
 export function curriculumProgress(curriculum, state) {
   const courses = curriculum?.courses || [];
-  const approved = courses.filter(course => curriculumStatus(course.name, state) === "approved").length;
-  return { total: courses.length, approved, percent: courses.length ? Math.round(approved / courses.length * 100) : 0 };
+  const statuses = courses.map(course => {
+    const status = curriculumStatus(course, state);
+    const prerequisiteInfo = curriculumPrerequisiteInfo(course, curriculum, state);
+    if (status !== "available") return status;
+    if (prerequisiteInfo.blockers.length) return "blocked";
+    if (prerequisiteInfo.missing.length) return "unknown";
+    return status;
+  });
+  const counts = {
+    approved: statuses.filter(status => status === "approved").length,
+    failed: statuses.filter(status => status === "failed").length,
+    "in-progress": statuses.filter(status => status === "in-progress").length,
+    blocked: statuses.filter(status => status === "blocked").length,
+    available: statuses.filter(status => status === "available").length,
+    unknown: statuses.filter(status => status === "unknown").length,
+    attemptLimit: statuses.filter(status => status === "attempt-limit").length
+  };
+  counts.failed += counts.attemptLimit;
+  return { total: courses.length, ...counts, percent: courses.length ? Math.round(counts.approved / courses.length * 100) : 0 };
 }

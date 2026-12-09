@@ -38,6 +38,23 @@ main{max-width:1240px;padding-top:30px}
 .welcome-semester-control select{max-width:170px;min-height:34px;padding:5px 10px;border:1px solid rgba(255,255,255,.48);border-radius:9px;background:#fff;color:#193776;font-size:.78rem;font-weight:700}
 .curriculum-enroll-action{margin:4px 0 10px;border-color:rgba(44,159,129,.28);background:linear-gradient(120deg,#e9faf4,#eef8ff);color:#14745f;font-weight:800}
 .curriculum-enrollment-hint{margin:10px 0;padding:11px 14px;border:1px solid rgba(52,129,182,.12);border-radius:13px;background:linear-gradient(110deg,#eef8ff,#f4f1ff);color:#506a9a;font-size:.86rem}
+.curriculum-status-counts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
+.curriculum-status-counts span{padding:8px 11px;border:1px solid rgba(82,112,235,.1);border-radius:11px;background:#fff;color:#5e6f98;font-size:.78rem}
+.curriculum-status-counts b{margin-left:5px;color:#18377b}
+.curriculum-rules{margin:12px 0 20px;border:1px solid rgba(82,112,235,.15);background:rgba(255,255,255,.72)}
+.curriculum-rules summary{padding:12px 15px;color:#345ac1;font-weight:800}
+.curriculum-rules>p{margin:0;padding:0 15px 10px;color:#66779e;font-size:.86rem}
+.curriculum-rules form{display:flex;align-items:end;gap:12px;flex-wrap:wrap;padding:0 15px 14px}
+.curriculum-rules label{display:grid;gap:5px;color:#627296;font-size:.8rem}
+.curriculum-rules input{width:min(260px,70vw)}
+.curriculum-course-location,.curriculum-no-attempts{margin:5px 0;color:#7785a8;font-size:.78rem}
+.curriculum-attempt-history{margin:10px 0;border-color:rgba(82,112,235,.13);border-radius:12px;background:#f9faff;box-shadow:none}
+.curriculum-attempt-history summary{padding:9px 12px;color:#4661a1;font-size:.8rem;font-weight:750}
+.curriculum-attempt-history ol{display:grid;gap:7px;margin:0;padding:0 12px 12px 34px}
+.curriculum-attempt-history li{padding-left:2px;color:#617095;font-size:.8rem}
+.curriculum-attempt-history li span{display:inline-block;margin-left:8px}
+.course-status.available{background:#eaf8f2;color:#177459}
+.course-status.blocked,.course-status.unknown,.course-status.attempt-limit{background:#fff4e7;color:#996111}
 @keyframes orca-float{0%,100%{transform:translateY(2px) rotate(-1deg)}50%{transform:translateY(-7px) rotate(1deg)}}
 @keyframes orca-bubbles{0%,100%{transform:translateY(0);opacity:.85}50%{transform:translateY(-5px);opacity:.55}}
 .profile-local-tools{border-top-color:rgba(255,255,255,.28)}

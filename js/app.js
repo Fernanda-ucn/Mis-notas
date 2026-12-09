@@ -1,32 +1,32 @@
-import { state as S, createInitialState } from "./services/state.js?v=20261209-3";
-import { loadState, saveState } from "./services/storage.js?v=20261209-3";
+import { state as S, createInitialState } from "./services/state.js?v=20261209-4";
+import { loadState, saveState } from "./services/storage.js?v=20261209-4";
 import {
   currentLocalProfile,
   profileDataKey,
   signOutLocalProfile,
   deleteLocalProfile
-} from "./services/local-auth.js?v=20261209-3";
-import { createId } from "./services/academic-context.js?v=20261209-3";
-import { calculateSemesterGrades } from "./modules/grades.js?v=20261209-3";
-import { renderHome } from "./modules/home.js?v=20261209-3";
-import { renderLoginForm, handleLoginSubmit } from "./modules/login.js?v=20261209-3";
-import { renderRegistrationForm, handleCampusChange, handleRegistrationSubmit } from "./modules/registration.js?v=20261209-3";
-import { renderProfileWelcome } from "./modules/profile.js?v=20261209-3";
-import { renderDashboard } from "./modules/dashboard.js?v=20261209-3";
-import { renderCourseEntry, handleCourseAction } from "./modules/courses.js?v=20261209-3";
-import { renderGradeDetails, updateGradeInput } from "./modules/grades.js?v=20261209-3";
-import { renderSemesterJourney, renderSemesterNudge, renderSemesterToolbar } from "./modules/semesters.js?v=20261209-3";
-import { renderCalendar, handleCalendarAction } from "./modules/calendar.js?v=20261209-3";
-import { renderSectionNavigation } from "./modules/navigation.js?v=20261209-3";
-import { renderHomeDashboard } from "./modules/home-dashboard.js?v=20261209-3";
-import { renderPlanner, handlePlannerAction, handlePlannerSubmit } from "./modules/planner.js?v=20261209-3";
-import { renderHistory } from "./modules/history.js?v=20261209-3";
-import { renderCurriculum, handleCurriculumAction, handleCurriculumSubmit } from "./modules/curriculum.js?v=20261209-3";
-import { renderMentor } from "./modules/mentor.js?v=20261209-3";
-import { answerMentorQuestion } from "./services/mentor-rules.js?v=20261209-3";
-import { nuevo } from "./services/calculations.js?v=20261209-3";
-import { curriculumForProfile } from "./services/curricula.js?v=20261209-3";
-import { syncCurriculumCourses } from "./services/curriculum.js?v=20261209-3";
+} from "./services/local-auth.js?v=20261209-4";
+import { createId } from "./services/academic-context.js?v=20261209-4";
+import { calculateSemesterGrades } from "./modules/grades.js?v=20261209-4";
+import { renderHome } from "./modules/home.js?v=20261209-4";
+import { renderLoginForm, handleLoginSubmit } from "./modules/login.js?v=20261209-4";
+import { renderRegistrationForm, handleCampusChange, handleRegistrationSubmit } from "./modules/registration.js?v=20261209-4";
+import { renderProfileWelcome } from "./modules/profile.js?v=20261209-4";
+import { renderDashboard } from "./modules/dashboard.js?v=20261209-4";
+import { renderCourseEntry, handleCourseAction } from "./modules/courses.js?v=20261209-4";
+import { renderGradeDetails, updateGradeInput } from "./modules/grades.js?v=20261209-4";
+import { renderSemesterJourney, renderSemesterNudge, renderSemesterToolbar } from "./modules/semesters.js?v=20261209-4";
+import { renderCalendar, handleCalendarAction } from "./modules/calendar.js?v=20261209-4";
+import { renderSectionNavigation } from "./modules/navigation.js?v=20261209-4";
+import { renderHomeDashboard } from "./modules/home-dashboard.js?v=20261209-4";
+import { renderPlanner, handlePlannerAction, handlePlannerSubmit } from "./modules/planner.js?v=20261209-4";
+import { renderHistory } from "./modules/history.js?v=20261209-4";
+import { renderCurriculum, handleCurriculumAction, handleCurriculumSubmit } from "./modules/curriculum.js?v=20261209-4";
+import { renderMentor } from "./modules/mentor.js?v=20261209-4";
+import { answerMentorQuestion } from "./services/mentor-rules.js?v=20261209-4";
+import { nuevo } from "./services/calculations.js?v=20261209-4";
+import { curriculumForProfile } from "./services/curricula.js?v=20261209-4";
+import { curriculumCourseAttempts, curriculumPrerequisiteInfo, isRealCurriculumAttempt, syncCurriculumCourses } from "./services/curriculum.js?v=20261209-4";
 
 if (!window.claude) {
   window.claude = {
@@ -79,6 +79,7 @@ function ensureProfileData(profile) {
     changed = true;
   }
   if (!Array.isArray(S.curriculum.courses)) { S.curriculum.courses = []; changed = true; }
+  if (!S.curriculum.rules || typeof S.curriculum.rules !== "object") { S.curriculum.rules = { maxAttempts: "" }; changed = true; }
   if (!Array.isArray(S.sems)) { S.sems = []; changed = true; }
   if (!Number.isInteger(S.sem) || S.sem < 0) { S.sem = 0; changed = true; }
   while (S.sems.length <= S.sem) { S.sems.push({ n: `Semestre ${S.sems.length + 1}`, r: [] }); changed = true; }
@@ -341,13 +342,27 @@ $("app").addEventListener("click", event => {
   if (retakeButton) {
     const name = retakeButton.dataset.name;
     const original = Number(retakeButton.dataset.semester);
+    const normalizeCourseName = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLocaleLowerCase();
+    const curriculumCourse = S.curriculum?.courses?.find(course => normalizeCourseName(course.name) === normalizeCourseName(name));
+    const maxAttempts = Number(S.curriculum?.rules?.maxAttempts);
+    if (curriculumCourse) {
+      const prerequisiteInfo = curriculumPrerequisiteInfo(curriculumCourse, S.curriculum, S);
+      if (prerequisiteInfo.blockers.length || prerequisiteInfo.missing.length) {
+        $("estado").textContent = `No puedes volver a inscribir ${name} hasta revisar sus prerrequisitos configurados en Malla.`;
+        return;
+      }
+    }
+    if (curriculumCourse && Number.isInteger(maxAttempts) && maxAttempts > 0 && curriculumCourseAttempts(curriculumCourse, S).length >= maxAttempts) {
+      $("estado").textContent = `Alcanzaste el máximo de ${maxAttempts} intentos configurado para ${name}. Revisa el reglamento de tu carrera.`;
+      return;
+    }
     let target = Math.max(S.enrollmentSem ?? S.sem, original + 1);
     while (target < S.sems.length - 1 && S.sems[target].done) target++;
-    if (S.sems[target].r.some(course => course.n.trim().toLocaleLowerCase() === name.trim().toLocaleLowerCase())) {
+    while (S.sems.length <= target) S.sems.push({ n: `Semestre ${S.sems.length + 1}`, r: [] });
+    if (S.sems[target].r.some(course => isRealCurriculumAttempt(course) && course.n.trim().toLocaleLowerCase() === name.trim().toLocaleLowerCase())) {
       $("estado").textContent = `${name} ya está registrado en ${S.sems[target].n}.`;
       return;
     }
-    const curriculumCourse = S.curriculum?.courses?.find(course => course.name.trim().toLocaleLowerCase() === name.trim().toLocaleLowerCase());
     S.sems[target].r.push({ ...nuevo(name), ...(curriculumCourse ? { curriculumCourseId: curriculumCourse.id, curriculumEnrollment: true } : {}) });
     S.sem = target;
     S.enrollmentSem = target;

@@ -9,7 +9,7 @@ export function createInitialState() {
     courseFilter: "all",
     tasks: [],
     reviewedAlerts: [],
-    curriculum: { program: "", courses: [] },
+    curriculum: { program: "", courses: [], rules: { maxAttempts: "" } },
     taskEditId: null,
     curriculumEditId: null
   };
