@@ -1,6 +1,6 @@
-import { f } from "./calculations.js?v=20261209-1";
-import { getSemesterCourseOverview } from "./semester-grades.js?v=20261209-1";
-import { calendarEventId, daysUntil, localDateISO } from "./academic-context.js?v=20261209-1";
+import { f } from "./calculations.js?v=20261209-2";
+import { getSemesterCourseOverview } from "./semester-grades.js?v=20261209-2";
+import { calendarEventId, daysUntil, localDateISO } from "./academic-context.js?v=20261209-2";
 
 export function academicAlerts(state) {
   const alerts = [];

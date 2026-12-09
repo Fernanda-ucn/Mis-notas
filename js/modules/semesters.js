@@ -1,5 +1,5 @@
-import { esc } from "./html.js?v=20261209-1";
-import { f } from "../services/calculations.js?v=20261209-1";
+import { esc } from "./html.js?v=20261209-2";
+import { f } from "../services/calculations.js?v=20261209-2";
 
 export function renderSemesterToolbar(state, semester) {
   return `<section class="semester-toolbar"><label class="semester-picker"><span>Semestre activo</span><select id="sem" aria-label="Semestre">${state.sems.map((item, index) =>

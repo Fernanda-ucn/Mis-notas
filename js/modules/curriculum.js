@@ -1,6 +1,6 @@
-import { createId } from "../services/academic-context.js?v=20261209-1";
-import { curriculumPrerequisiteInfo, curriculumProgress, curriculumStatus } from "../services/curriculum.js?v=20261209-1";
-import { esc } from "./html.js?v=20261209-1";
+import { createId } from "../services/academic-context.js?v=20261209-2";
+import { curriculumPrerequisiteInfo, curriculumProgress, curriculumStatus } from "../services/curriculum.js?v=20261209-2";
+import { esc } from "./html.js?v=20261209-2";
 
 const statusLabels = { approved: "Aprobado", "in-progress": "En curso", pending: "Pendiente", failed: "Reprobado" };
 
