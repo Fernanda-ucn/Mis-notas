@@ -1,4 +1,4 @@
-import { orcaIllustration } from "./mascot.js";
+import { orcaIllustration } from "./mascot.js?v=20261209-1";
 
 export function renderHome(mode, authForm) {
   return `

@@ -1,6 +1,6 @@
-import { f, num } from "../services/calculations.js";
-import { getSemesterCourseOverview } from "../services/semester-grades.js";
-import { esc } from "./html.js";
+import { f, num } from "../services/calculations.js?v=20261209-1";
+import { getSemesterCourseOverview } from "../services/semester-grades.js?v=20261209-1";
+import { esc } from "./html.js?v=20261209-1";
 
 const labels = { approved: "Aprobado", failed: "Reprobado", pending: "Pendiente", "in-progress": "En curso" };
 
