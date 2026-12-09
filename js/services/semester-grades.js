@@ -1,4 +1,4 @@
-import { getCourseOverview, f, num } from "./calculations.js?v=20261209-8";
+import { getCourseOverview, f, num } from "./calculations.js?v=20261209-9";
 
 export function getSemesterCourseOverview(course, semester) {
   const overview = getCourseOverview(course, semester.done);

@@ -3,13 +3,11 @@
 .access-mode .app-header,.access-mode #estado{display:none}
 .access-mode #top{width:min(100%,1080px);margin:0 auto}
 .access-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,.96fr);align-items:stretch;gap:0;width:100%;min-height:600px;overflow:hidden;border:1px solid #dce4e9;border-radius:20px;background:#fff;box-shadow:0 18px 48px rgba(16,36,55,.09)}
-.access-copy{display:flex;align-items:flex-start;flex-direction:column;justify-content:center;min-width:0;padding:clamp(34px,5.5vw,68px);background:#102c43;color:#fff}
-.access-brand-row{display:flex;align-items:center;gap:13px;margin-bottom:clamp(42px,7vw,82px)}
-.access-symbol{display:block;width:31px;height:16px;flex:none;border-radius:82% 22% 72% 35%;background:#fff;transform:rotate(-34deg)}
-.access-brand{color:#fff;font:700 1.75rem/1 "Segoe UI",Arial,sans-serif;letter-spacing:-.045em}
-.access-kicker{margin:0 0 14px;color:#55c5cd;font-size:.68rem;font-weight:750;letter-spacing:.15em}
-.access-tagline{max-width:510px;margin:0;color:#fff;font:650 clamp(2.05rem,4vw,3.1rem)/1.1 "Segoe UI",Arial,sans-serif;letter-spacing:-.045em}
-.access-description{max-width:420px;margin:19px 0 0;color:#d3dee4;font-size:1rem;line-height:1.65}
+.access-copy{display:flex;align-items:flex-start;flex-direction:column;justify-content:center;min-width:0;padding:clamp(34px,5.5vw,68px);background:#f5f8f9;color:#102437}
+.access-logo{display:block;width:min(100%,205px);height:auto;margin:0 0 clamp(38px,6vw,68px);object-fit:contain}
+.access-kicker{margin:0 0 14px;color:#087f89;font-size:.68rem;font-weight:750;letter-spacing:.15em}
+.access-tagline{max-width:510px;margin:0;color:#102c43;font:650 clamp(2.05rem,4vw,3.1rem)/1.1 "Segoe UI",Arial,sans-serif;letter-spacing:-.045em}
+.access-description{max-width:420px;margin:19px 0 0;color:#536574;font-size:1rem;line-height:1.65}
 .access-card{align-self:stretch;width:100%;padding:clamp(28px,4vw,48px);background:#fff;color:#102c43}
 .access-card h2{margin:0;color:#102c43;font:650 clamp(1.45rem,2.4vw,1.8rem)/1.2 "Segoe UI",Arial,sans-serif;letter-spacing:-.035em}
 @media(prefers-reduced-motion:reduce){.access-mode *{scroll-behavior:auto!important;transition:none!important}}

@@ -1,6 +1,6 @@
-import { esc } from "./html.js?v=20261209-8";
-import { f } from "../services/calculations.js?v=20261209-8";
-import { curriculumProgress, curriculumStatus } from "../services/curriculum.js?v=20261209-8";
+import { esc } from "./html.js?v=20261209-9";
+import { f } from "../services/calculations.js?v=20261209-9";
+import { curriculumProgress, curriculumStatus } from "../services/curriculum.js?v=20261209-9";
 
 export function renderSemesterToolbar(state, semester) {
   return `<section class="semester-toolbar"><label class="semester-picker"><span>Semestre para editar notas</span><select id="sem" aria-label="Semestre para editar notas">${state.sems.map((item, index) =>

@@ -1,5 +1,5 @@
-import { esc } from "./html.js?v=20261209-8";
-import { orcaIllustration } from "./mascot.js?v=20261209-8";
+import { esc } from "./html.js?v=20261209-9";
+import { orcaIllustration } from "./mascot.js?v=20261209-9";
 
 export function renderProfileWelcome(profile, semesterName, journey, semesters, enrollmentSem) {
   return `<section class="welcome-card" aria-label="Tu camino a la meta">

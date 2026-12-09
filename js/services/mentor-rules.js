@@ -1,6 +1,6 @@
-import { f } from "./calculations.js?v=20261209-8";
-import { getSemesterCourseOverview } from "./semester-grades.js?v=20261209-8";
-import { daysUntil, uniqueCourseNames } from "./academic-context.js?v=20261209-8";
+import { f } from "./calculations.js?v=20261209-9";
+import { getSemesterCourseOverview } from "./semester-grades.js?v=20261209-9";
+import { daysUntil, uniqueCourseNames } from "./academic-context.js?v=20261209-9";
 
 const fold = value => String(value || "").toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 const dateLabel = date => date?.split("-").reverse().join("/") || "sin fecha";

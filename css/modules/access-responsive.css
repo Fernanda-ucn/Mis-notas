@@ -2,7 +2,7 @@
   .access-mode main{display:block;padding:24px 18px}
   .access-hero{grid-template-columns:minmax(0,1fr);gap:0;width:min(100%,560px);min-height:0;margin:0 auto}
   .access-copy{padding:34px}
-  .access-brand-row{margin-bottom:34px}
+  .access-logo{width:190px;margin-bottom:34px}
   .access-tagline{font-size:clamp(2rem,7vw,2.8rem)}
   .access-card{align-self:auto;width:100%;max-width:none;padding:30px 34px}
 }
@@ -10,9 +10,7 @@
   .access-mode main{padding:14px 12px 22px}
   .access-hero{border-radius:15px}
   .access-copy{padding:28px 23px 30px}
-  .access-brand-row{gap:11px;margin-bottom:29px}
-  .access-symbol{width:27px;height:14px}
-  .access-brand{font-size:1.55rem}
+  .access-logo{width:170px;margin-bottom:29px}
   .access-kicker{margin-bottom:10px;font-size:.64rem}
   .access-tagline{font-size:clamp(1.8rem,8vw,2.2rem)}
   .access-description{margin-top:13px;font-size:.94rem;line-height:1.55}

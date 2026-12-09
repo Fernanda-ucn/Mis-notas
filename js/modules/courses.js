@@ -1,5 +1,5 @@
-import { nuevo } from "../services/calculations.js?v=20261209-8";
-import { esc } from "./html.js?v=20261209-8";
+import { nuevo } from "../services/calculations.js?v=20261209-9";
+import { esc } from "./html.js?v=20261209-9";
 
 export function renderCourseEntry(state) {
   const semester = state.sems[state.sem];

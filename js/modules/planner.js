@@ -1,5 +1,5 @@
-import { calendarEventId, createId, daysUntil, localDateISO, uniqueCourseNames } from "../services/academic-context.js?v=20261209-8";
-import { esc } from "./html.js?v=20261209-8";
+import { calendarEventId, createId, daysUntil, localDateISO, uniqueCourseNames } from "../services/academic-context.js?v=20261209-9";
+import { esc } from "./html.js?v=20261209-9";
 
 const priorities = { high: "Alta", medium: "Media", low: "Baja" };
 const dateLabel = date => date ? date.split("-").reverse().join("/") : "Sin fecha";
