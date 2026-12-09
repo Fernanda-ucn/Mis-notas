@@ -1,34 +1,26 @@
 @media(max-width:860px){
-  .access-mode main{display:block;padding:18px 22px 30px}
-  .access-hero{grid-template-columns:1fr;gap:15px;max-width:560px;min-height:0;margin:0 auto;padding:14px 0 26px}
-  .access-copy{text-align:center}
-  .access-kicker{justify-content:center;font-size:.6rem}
-  .access-brand{justify-content:center;font-size:clamp(5rem,14vw,7.2rem)}
-  .access-tagline{font-size:clamp(1.25rem,4vw,1.65rem)}
-  .orca-scene{width:min(100%,460px);margin:4px auto 2px}
-  .orca-art{width:min(78%,320px)}
-  .orca-caption{margin-top:-4px}
-  .access-card{width:min(100%,520px)}
-  .ocean-waves{bottom:-8px;height:25%}
+  .access-mode main{display:block;padding:24px 18px}
+  .access-hero{grid-template-columns:minmax(0,1fr);gap:28px;width:min(100%,560px);min-height:0;margin:0 auto;padding:30px}
+  .access-brand-row{margin-bottom:28px}
+  .access-tagline{font-size:clamp(2rem,7vw,2.8rem)}
+  .orca-scene{margin-top:27px}
+  .access-card{align-self:auto;width:100%;max-width:none;padding:26px}
 }
 @media(max-width:560px){
-  .access-mode main{padding:14px 14px 25px}
-  .access-hero{gap:11px;padding-top:8px;padding-bottom:20px}
-  .access-brand{font-size:clamp(4.5rem,21vw,6rem)}
-  .access-tagline{font-size:1.25rem}
-  .access-kicker{margin-bottom:10px;font-size:.54rem;letter-spacing:.12em}
-  .orca-scene{margin-top:0}
-  .orca-art{width:min(80%,280px)}
-  .orca-caption{font-size:.72rem}
-  .access-card{padding:22px 18px;border-radius:23px}
-  .auth-tabs{margin-bottom:19px}
-  .auth-tabs button{font-size:.82rem}
-  .auth-intro{margin-bottom:16px}
-  #auth-form{gap:12px}
-  .auth-input-wrap{min-height:49px}
-  .auth-field .auth-input-wrap input{min-height:45px}
-  .mascot-card .orca-dashboard{width:85px;height:70px}
+  .access-mode main{padding:14px 12px 22px}
+  .access-hero{gap:23px;padding:23px 19px;border-radius:16px}
+  .access-brand-row{gap:10px;margin-bottom:23px}
+  .access-brand-mark{width:36px;height:36px}
+  .access-brand{font-size:1.55rem}
+  .access-kicker{margin-bottom:10px;font-size:.64rem}
+  .access-tagline{font-size:clamp(1.8rem,8vw,2.2rem)}
+  .access-description{margin-top:13px;font-size:.94rem;line-height:1.55}
+  .orca-scene{margin-top:23px;padding:13px 4px}
+  .access-card{padding:22px 18px;border-radius:14px}
+  .auth-notice{font-size:.69rem}
 }
-@media(prefers-reduced-motion:reduce){
-  .orca-art{animation:none}
+@media(max-width:360px){
+  .access-hero{padding:20px 15px}
+  .access-card{padding:20px 15px}
+  .auth-tabs button{padding:7px 5px;font-size:.78rem}
 }

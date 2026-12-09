@@ -1,9 +1,9 @@
-import { f } from "../services/calculations.js?v=20261209-4";
-import { getSemesterCourseOverview } from "../services/semester-grades.js?v=20261209-4";
-import { academicAlerts, homeRecommendations } from "../services/insights.js?v=20261209-4";
-import { daysUntil, localDateISO } from "../services/academic-context.js?v=20261209-4";
-import { curriculumProgress } from "../services/curriculum.js?v=20261209-4";
-import { esc } from "./html.js?v=20261209-4";
+import { f } from "../services/calculations.js?v=20261209-5";
+import { getSemesterCourseOverview } from "../services/semester-grades.js?v=20261209-5";
+import { academicAlerts, homeRecommendations } from "../services/insights.js?v=20261209-5";
+import { daysUntil, localDateISO } from "../services/academic-context.js?v=20261209-5";
+import { curriculumProgress } from "../services/curriculum.js?v=20261209-5";
+import { esc } from "./html.js?v=20261209-5";
 
 export function renderHomeDashboard(state) {
   const semester = state.sems[state.enrollmentSem ?? state.sem];

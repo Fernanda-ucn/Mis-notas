@@ -1,5 +1,5 @@
-import { uniqueCourseNames } from "../services/academic-context.js?v=20261209-4";
-import { esc } from "./html.js?v=20261209-4";
+import { uniqueCourseNames } from "../services/academic-context.js?v=20261209-5";
+import { esc } from "./html.js?v=20261209-5";
 
 export function renderMentor(state, result) {
   const courses = uniqueCourseNames(state);

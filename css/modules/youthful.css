@@ -86,73 +86,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline-color:rgba
 @media(max-width:390px){.welcome-card .mascot-card .orca-dashboard{width:72px;height:54px}}
 @media(prefers-reduced-motion:reduce){.course-overview-card,.section-navigation button{transition:none}.welcome-card .mascot-card .orca-dashboard,.mascot-card .mascot-bubbles{animation:none}}
 
-/* Portada de acceso: bienvenida ilustrada y formulario en una misma escena. */
-.access-mode{background:
-  radial-gradient(ellipse at 10% 12%,rgba(113,202,255,.3),transparent 34rem),
-  radial-gradient(ellipse at 88% 86%,rgba(154,135,255,.28),transparent 32rem),
-  linear-gradient(140deg,#eaf3ff 0%,#f2f0ff 52%,#e5f7ff 100%);color:#142b66}
-.access-mode main{padding:clamp(18px,4vw,54px)}
-.access-hero{grid-template-columns:minmax(0,1.05fr) minmax(340px,.82fr);gap:clamp(28px,6vw,84px);width:min(100%,1190px);min-height:0;padding:clamp(28px,5vw,66px);overflow:hidden;border:1px solid rgba(255,255,255,.82);border-radius:38px;background:
-  radial-gradient(ellipse at 12% 88%,rgba(58,184,244,.22),transparent 33%),
-  radial-gradient(ellipse at 78% 10%,rgba(177,162,255,.23),transparent 35%),
-  linear-gradient(135deg,#f9fbff 0%,#eef3ff 52%,#f8f1ff 100%);box-shadow:0 32px 90px rgba(51,77,160,.18)}
-.access-hero::before{top:9%;left:41%;width:11px;height:11px;background:#36bce9;box-shadow:82px 102px 0 -2px #8e8af5,-140px 163px 0 -3px #74d9ec,120px -62px 0 -2px #ffcb68}
-.access-hero::after{top:26%;left:44%;background:#787dec;box-shadow:40px 0 0 rgba(132,208,255,.8),-90px 70px 0 1px rgba(132,208,255,.7)}
-.ocean-waves{bottom:-1px;height:27%;opacity:.8}
-.access-copy{max-width:590px;padding:0 0 4px 2px;color:#152b68}
-.access-kicker{width:max-content;max-width:100%;margin-bottom:21px;padding:9px 13px;border:1px solid rgba(65,103,211,.12);border-radius:999px;background:rgba(255,255,255,.72);color:#4360a3;font-size:.65rem;letter-spacing:.13em;box-shadow:0 7px 18px rgba(65,86,166,.06)}
-.access-kicker span{color:#f3a943}
-.access-brand{color:#17377f;font-size:clamp(5.2rem,9vw,7.7rem);text-shadow:0 8px 24px rgba(53,82,159,.12)}
-.access-brand span{color:#5b7cf3}
-.access-tagline{color:#19356e;font-size:clamp(1.6rem,3vw,2.25rem);font-weight:750;line-height:1.16}
-.access-tagline span{color:#287cc5}
-.access-tagline i{color:#7d73df}
-.access-description{max-width:380px;margin:14px 0 0;color:#6678a7;font-size:1rem;line-height:1.55}
-.orca-scene{width:min(100%,470px);margin:4px 0 0}
-.orca-scene::after{right:25%;bottom:14%;left:25%;height:14px;background:rgba(36,89,157,.2);filter:blur(18px)}
-.orca-art{width:min(100%,385px);filter:drop-shadow(0 20px 22px rgba(37,78,145,.2))}
-.orca-caption{margin-top:-4px;padding:7px 12px;border:1px solid rgba(72,116,199,.13);border-radius:999px;background:rgba(255,255,255,.75);color:#47628e;font-size:.78rem;font-weight:700}
-.orca-caption i{color:#efa637;font-style:normal}
-.orca-bubble{border-color:rgba(70,157,211,.45);box-shadow:inset 0 0 8px rgba(255,255,255,.8),0 4px 12px rgba(68,137,199,.12)}
-.access-card{position:relative;z-index:2;width:100%;padding:clamp(25px,3vw,38px);border:1px solid rgba(255,255,255,.95);border-radius:28px;background:rgba(255,255,255,.91);box-shadow:0 24px 60px rgba(39,67,137,.14);backdrop-filter:blur(18px)}
-.auth-tabs{padding:5px;border:1px solid #e5eafd;border-radius:15px;background:#f4f6ff}
-.auth-tabs button{border-radius:11px}
-.auth-tabs button.active{background:linear-gradient(135deg,#5279f5,#725ee7);box-shadow:0 7px 15px rgba(81,105,223,.24)}
+/* Shared academic controls. */
 .recovery-grade-field{border-color:rgba(48,153,126,.28);background:linear-gradient(135deg,#f1fcf8,#f5f8ff)}
 .recovery-grade-field .grade-editor-heading strong{color:#14745f}
 .recovery-grade-field label{display:grid;max-width:300px;gap:7px;color:#526784;font-size:.86rem;font-weight:700}
 .historical-grade-row .recovery-grade-field{padding:9px 12px;border-radius:12px}
 .volver-arriba{right:auto;left:20px;background:linear-gradient(145deg,#5279f5,#3153d8);box-shadow:0 9px 24px rgba(49,83,216,.3)}
-@media(max-width:860px){
-  .access-mode main{padding:20px 16px 28px}
-  .access-hero{gap:16px;max-width:560px;padding:26px 22px 24px;border-radius:30px}
-  .access-copy{padding:0}
-  .access-kicker{margin:0 auto 10px}
-  .access-brand{font-size:clamp(4.2rem,16vw,6rem);margin-bottom:5px}
-  .access-tagline{font-size:clamp(1.35rem,5vw,1.75rem)}
-  .access-description{margin:7px auto 0;font-size:.88rem}
-  .orca-scene{width:min(100%,360px);margin:-1px auto -5px}
-  .orca-art{width:min(78%,255px)}
-  .orca-caption{margin-top:-9px;font-size:.7rem}
-  .access-card{width:100%;max-width:none;padding:24px;border-radius:23px}
-  .ocean-waves{height:18%;opacity:.47}
-  .volver-arriba{left:14px}
-}
-@media(max-width:560px){
-  .access-mode main{padding:10px 10px 18px}
-  .access-hero{gap:10px;padding:17px 15px 16px;border-radius:23px}
-  .access-kicker{margin-bottom:7px;padding:6px 10px;font-size:.53rem;letter-spacing:.1em}
-  .access-brand{font-size:clamp(3.55rem,17vw,4.5rem);margin-bottom:4px}
-  .access-brand span{margin-top:4px;font-size:1.2rem}
-  .access-tagline{font-size:1.22rem;line-height:1.12}
-  .access-description{margin-top:5px;font-size:.78rem;line-height:1.35}
-  .orca-scene{width:min(100%,270px);margin:-5px auto -12px}
-  .orca-art{width:min(70%,190px)}
-  .orca-caption{padding:4px 9px;font-size:.64rem}
-  .access-card{padding:19px 16px;border-radius:20px}
-  .auth-tabs{margin-bottom:12px}
-  .auth-tabs button{font-size:.82rem}
-  .auth-intro{margin-bottom:11px}
-  #auth-form{gap:10px}
-}
-@media(prefers-reduced-motion:reduce){.access-mode .orca-art{animation:none}}

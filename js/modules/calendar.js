@@ -1,5 +1,5 @@
-import { esc } from "./html.js?v=20261209-4";
-import { calendarEventId, createId, daysUntil, uniqueCourseNames } from "../services/academic-context.js?v=20261209-4";
+import { esc } from "./html.js?v=20261209-5";
+import { calendarEventId, createId, daysUntil, uniqueCourseNames } from "../services/academic-context.js?v=20261209-5";
 
 let displayedMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 const monthLabel = date => new Intl.DateTimeFormat("es-CL", { month: "long", year: "numeric" }).format(date);
