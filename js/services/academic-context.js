@@ -1,4 +1,4 @@
-import { getSemesterCourseOverview } from "./semester-grades.js?v=20261209-2";
+import { getSemesterCourseOverview } from "./semester-grades.js?v=20261209-3";
 
 export function localDateISO(date = new Date()) {
   const year = date.getFullYear();
@@ -35,11 +35,12 @@ export function allCourseAttempts(state) {
 }
 
 export function uniqueCourseNames(state) {
-  const semester = state.sems?.[state.sem];
+  const activeSemesterIndex = state.enrollmentSem ?? state.sem;
+  const semester = state.sems?.[activeSemesterIndex];
   if (!semester) return [];
   const normalize = value => String(value || "").trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase();
   const curriculumCourses = (state.curriculum?.courses || [])
-    .filter(course => Number(course.semester) === Number(state.sem) + 1)
+    .filter(course => Number(course.semester) === Number(activeSemesterIndex) + 1)
     .map(curriculumCourse => {
       const enrolledCourse = (semester.r || []).find(course =>
         course.curriculumCourseId === curriculumCourse.id || normalize(course.n) === normalize(curriculumCourse.name)

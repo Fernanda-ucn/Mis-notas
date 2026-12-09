@@ -1,17 +1,18 @@
-import { f } from "./calculations.js?v=20261209-2";
-import { getSemesterCourseOverview } from "./semester-grades.js?v=20261209-2";
-import { daysUntil, uniqueCourseNames } from "./academic-context.js?v=20261209-2";
+import { f } from "./calculations.js?v=20261209-3";
+import { getSemesterCourseOverview } from "./semester-grades.js?v=20261209-3";
+import { daysUntil, uniqueCourseNames } from "./academic-context.js?v=20261209-3";
 
 const fold = value => String(value || "").toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 const dateLabel = date => date?.split("-").reverse().join("/") || "sin fecha";
 
 function latestCourseAttempts(state) {
-  const semester = state.sems?.[state.sem];
+  const semesterIndex = state.enrollmentSem ?? state.sem;
+  const semester = state.sems?.[semesterIndex];
   const enrolled = new Set(uniqueCourseNames(state).map(fold));
   if (!semester || semester.done) return [];
   return (semester.r || [])
     .filter(course => enrolled.has(fold(course.n)))
-    .map(course => ({ course, semester, semesterIndex: state.sem }));
+    .map(course => ({ course, semester, semesterIndex }));
 }
 
 function chooseCourse(question, selectedName, state) {
@@ -23,7 +24,7 @@ function chooseCourse(question, selectedName, state) {
 }
 
 function answerPriority(state) {
-  const current = state.sems[state.sem];
+  const current = state.sems[state.enrollmentSem ?? state.sem];
   const activeNames = new Set(uniqueCourseNames(state).map(fold));
   if (!activeNames.size) return { answer: "No hay ramos activos sin aprobar en el semestre seleccionado. Elige el semestre que estás cursando en Notas y revisa sus ramos en Malla.", basedOn: ["Semestre activo seleccionado y ramos no aprobados"] };
   const ranked = (current?.done ? [] : (current?.r || [])).filter(course => activeNames.has(fold(course.n))).map(course => ({ course, overview: getSemesterCourseOverview(course, current) }))

@@ -1,32 +1,32 @@
-import { state as S, createInitialState } from "./services/state.js?v=20261209-2";
-import { loadState, saveState } from "./services/storage.js?v=20261209-2";
+import { state as S, createInitialState } from "./services/state.js?v=20261209-3";
+import { loadState, saveState } from "./services/storage.js?v=20261209-3";
 import {
   currentLocalProfile,
   profileDataKey,
   signOutLocalProfile,
   deleteLocalProfile
-} from "./services/local-auth.js?v=20261209-2";
-import { createId } from "./services/academic-context.js?v=20261209-2";
-import { calculateSemesterGrades } from "./modules/grades.js?v=20261209-2";
-import { renderHome } from "./modules/home.js?v=20261209-2";
-import { renderLoginForm, handleLoginSubmit } from "./modules/login.js?v=20261209-2";
-import { renderRegistrationForm, handleCampusChange, handleRegistrationSubmit } from "./modules/registration.js?v=20261209-2";
-import { renderProfileWelcome } from "./modules/profile.js?v=20261209-2";
-import { renderDashboard } from "./modules/dashboard.js?v=20261209-2";
-import { renderCourseEntry, handleCourseAction } from "./modules/courses.js?v=20261209-2";
-import { renderGradeDetails, updateGradeInput } from "./modules/grades.js?v=20261209-2";
-import { renderSemesterJourney, renderSemesterNudge, renderSemesterToolbar } from "./modules/semesters.js?v=20261209-2";
-import { renderCalendar, handleCalendarAction } from "./modules/calendar.js?v=20261209-2";
-import { renderSectionNavigation } from "./modules/navigation.js?v=20261209-2";
-import { renderHomeDashboard } from "./modules/home-dashboard.js?v=20261209-2";
-import { renderPlanner, handlePlannerAction, handlePlannerSubmit } from "./modules/planner.js?v=20261209-2";
-import { renderHistory } from "./modules/history.js?v=20261209-2";
-import { renderCurriculum, handleCurriculumAction, handleCurriculumSubmit } from "./modules/curriculum.js?v=20261209-2";
-import { renderMentor } from "./modules/mentor.js?v=20261209-2";
-import { answerMentorQuestion } from "./services/mentor-rules.js?v=20261209-2";
-import { nuevo } from "./services/calculations.js?v=20261209-2";
-import { curriculumForProfile } from "./services/curricula.js?v=20261209-2";
-import { syncCurriculumCourses } from "./services/curriculum.js?v=20261209-2";
+} from "./services/local-auth.js?v=20261209-3";
+import { createId } from "./services/academic-context.js?v=20261209-3";
+import { calculateSemesterGrades } from "./modules/grades.js?v=20261209-3";
+import { renderHome } from "./modules/home.js?v=20261209-3";
+import { renderLoginForm, handleLoginSubmit } from "./modules/login.js?v=20261209-3";
+import { renderRegistrationForm, handleCampusChange, handleRegistrationSubmit } from "./modules/registration.js?v=20261209-3";
+import { renderProfileWelcome } from "./modules/profile.js?v=20261209-3";
+import { renderDashboard } from "./modules/dashboard.js?v=20261209-3";
+import { renderCourseEntry, handleCourseAction } from "./modules/courses.js?v=20261209-3";
+import { renderGradeDetails, updateGradeInput } from "./modules/grades.js?v=20261209-3";
+import { renderSemesterJourney, renderSemesterNudge, renderSemesterToolbar } from "./modules/semesters.js?v=20261209-3";
+import { renderCalendar, handleCalendarAction } from "./modules/calendar.js?v=20261209-3";
+import { renderSectionNavigation } from "./modules/navigation.js?v=20261209-3";
+import { renderHomeDashboard } from "./modules/home-dashboard.js?v=20261209-3";
+import { renderPlanner, handlePlannerAction, handlePlannerSubmit } from "./modules/planner.js?v=20261209-3";
+import { renderHistory } from "./modules/history.js?v=20261209-3";
+import { renderCurriculum, handleCurriculumAction, handleCurriculumSubmit } from "./modules/curriculum.js?v=20261209-3";
+import { renderMentor } from "./modules/mentor.js?v=20261209-3";
+import { answerMentorQuestion } from "./services/mentor-rules.js?v=20261209-3";
+import { nuevo } from "./services/calculations.js?v=20261209-3";
+import { curriculumForProfile } from "./services/curricula.js?v=20261209-3";
+import { syncCurriculumCourses } from "./services/curriculum.js?v=20261209-3";
 
 if (!window.claude) {
   window.claude = {
@@ -90,6 +90,11 @@ function ensureProfileData(profile) {
     }
   }
   if (syncCurriculumCourses(S)) changed = true;
+  if (!Number.isInteger(S.enrollmentSem) || S.enrollmentSem < 0 || S.enrollmentSem >= S.sems.length) {
+    const latestCompleted = S.sems.reduce((latest, semester, index) => semester.done ? Math.max(latest, index) : latest, -1);
+    S.enrollmentSem = Math.min(S.sems.length - 1, Math.max(S.sem, latestCompleted + 1, 0));
+    changed = true;
+  }
   (S.sems || []).forEach(semester => (semester.r || []).forEach(course => {
     const embeddedExamIndex = (course.ev || []).findIndex(evaluation => evaluation.exam === true);
     if (embeddedExamIndex < 0) return;
@@ -195,8 +200,10 @@ function extras() {
 
   $("top").innerHTML = renderProfileWelcome(
     profile,
-    S.sems[S.sem].n,
-    renderSemesterJourney(S)
+    S.sems[S.enrollmentSem ?? S.sem].n,
+    renderSemesterJourney(S),
+    S.sems,
+    S.enrollmentSem ?? S.sem
   );
   $("section-nav").innerHTML = renderSectionNavigation(activeSection);
 }
@@ -281,6 +288,11 @@ $("cal").addEventListener("submit", event => {
 });
 
 $("top").addEventListener("change", event => {
+  if (event.target.id === "enrollment-sem") {
+    S.enrollmentSem = Number(event.target.value);
+    cambio();
+    return;
+  }
   handleCampusChange(event);
 });
 
@@ -329,14 +341,16 @@ $("app").addEventListener("click", event => {
   if (retakeButton) {
     const name = retakeButton.dataset.name;
     const original = Number(retakeButton.dataset.semester);
-    let target = Math.max(S.sem, original + 1);
+    let target = Math.max(S.enrollmentSem ?? S.sem, original + 1);
     while (target < S.sems.length - 1 && S.sems[target].done) target++;
     if (S.sems[target].r.some(course => course.n.trim().toLocaleLowerCase() === name.trim().toLocaleLowerCase())) {
       $("estado").textContent = `${name} ya está registrado en ${S.sems[target].n}.`;
       return;
     }
-    S.sems[target].r.push(nuevo(name));
+    const curriculumCourse = S.curriculum?.courses?.find(course => course.name.trim().toLocaleLowerCase() === name.trim().toLocaleLowerCase());
+    S.sems[target].r.push({ ...nuevo(name), ...(curriculumCourse ? { curriculumCourseId: curriculumCourse.id, curriculumEnrollment: true } : {}) });
     S.sem = target;
+    S.enrollmentSem = target;
     S.abierto = S.sems[target].r.length - 1;
     activeSection = "grades";
     cambio();

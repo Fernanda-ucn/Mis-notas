@@ -1,6 +1,6 @@
-import { nuevo } from "./calculations.js?v=20261209-2";
-import { createId } from "./academic-context.js?v=20261209-2";
-import { getSemesterCourseOverview } from "./semester-grades.js?v=20261209-2";
+import { nuevo } from "./calculations.js?v=20261209-3";
+import { createId } from "./academic-context.js?v=20261209-3";
+import { getSemesterCourseOverview } from "./semester-grades.js?v=20261209-3";
 
 const normalize = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLocaleLowerCase();
 
@@ -26,9 +26,11 @@ export function syncCurriculumCourses(state) {
     const attempts = state.sems.flatMap((semester, index) => semester.r.map(course => ({ course, index })));
     const linked = attempts.find(attempt => attempt.course.curriculumCourseId === curriculumCourse.id);
     if (linked) {
-      if (linked.course.n !== curriculumCourse.name) {
-        linked.course.n = curriculumCourse.name;
-        changed = true;
+      for (const attempt of attempts.filter(attempt => attempt.course.curriculumCourseId === curriculumCourse.id)) {
+        if (attempt.course.n !== curriculumCourse.name) {
+          attempt.course.n = curriculumCourse.name;
+          changed = true;
+        }
       }
       if (linked.course.plannedFromCurriculum && !hasRecordedGrades(linked.course)) {
         const target = state.sems[semesterIndex];
@@ -99,7 +101,7 @@ export function curriculumStatus(courseName, state) {
   if (!attempts.length) return "pending";
   const latest = attempts.sort((a, b) => b.semesterIndex - a.semesterIndex)[0];
   if (!latest.semester.done) {
-    if (latest.course.plannedFromCurriculum && latest.semesterIndex !== state.sem) return "pending";
+    if (latest.course.plannedFromCurriculum && latest.semesterIndex !== (state.enrollmentSem ?? state.sem)) return "pending";
     return "in-progress";
   }
   const result = getSemesterCourseOverview(latest.course, latest.semester);

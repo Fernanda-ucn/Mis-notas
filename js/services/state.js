@@ -1,6 +1,7 @@
 export function createInitialState() {
   return {
     sem: 0,
+    enrollmentSem: null,
     sems: [{ n: "Semestre 1", r: [] }],
     cal: [],
     abierto: -1,

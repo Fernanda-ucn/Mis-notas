@@ -34,6 +34,10 @@ main{max-width:1240px;padding-top:30px}
 .mascot-name,.mascot-caption{position:relative;z-index:2}
 .mascot-name{letter-spacing:.01em}
 .mascot-caption{color:#e7f6ff}
+.welcome-semester-control{display:flex;align-items:center;gap:10px;width:max-content;max-width:100%;margin:0 0 14px;padding:7px 11px;border:1px solid rgba(255,255,255,.2);border-radius:13px;background:rgba(255,255,255,.1);color:#e3ebff;font-size:.75rem;font-weight:700}
+.welcome-semester-control select{max-width:170px;min-height:34px;padding:5px 10px;border:1px solid rgba(255,255,255,.48);border-radius:9px;background:#fff;color:#193776;font-size:.78rem;font-weight:700}
+.curriculum-enroll-action{margin:4px 0 10px;border-color:rgba(44,159,129,.28);background:linear-gradient(120deg,#e9faf4,#eef8ff);color:#14745f;font-weight:800}
+.curriculum-enrollment-hint{margin:10px 0;padding:11px 14px;border:1px solid rgba(52,129,182,.12);border-radius:13px;background:linear-gradient(110deg,#eef8ff,#f4f1ff);color:#506a9a;font-size:.86rem}
 @keyframes orca-float{0%,100%{transform:translateY(2px) rotate(-1deg)}50%{transform:translateY(-7px) rotate(1deg)}}
 @keyframes orca-bubbles{0%,100%{transform:translateY(0);opacity:.85}50%{transform:translateY(-5px);opacity:.55}}
 .profile-local-tools{border-top-color:rgba(255,255,255,.28)}
@@ -61,7 +65,7 @@ main{max-width:1240px;padding-top:30px}
 button{border-radius:12px}
 button:focus-visible,input:focus-visible,select:focus-visible{outline-color:rgba(154,135,255,.34)}
 @media(max-width:760px){main{padding-top:22px}.welcome-card{border-radius:24px}.section-navigation{border-radius:16px}}
-@media(max-width:620px){main{padding-top:18px}.semester-toolbar{padding:13px;border-radius:16px}.welcome-card{border-radius:21px}.section-navigation button{padding:9px 12px}.overview{border-radius:19px}.welcome-card .mascot-card .orca-dashboard{width:86px;height:64px}}
+@media(max-width:620px){main{padding-top:18px}.semester-toolbar{padding:13px;border-radius:16px}.welcome-card{border-radius:21px}.welcome-semester-control{margin-bottom:12px}.section-navigation button{padding:9px 12px}.overview{border-radius:19px}.welcome-card .mascot-card .orca-dashboard{width:86px;height:64px}}
 @media(max-width:390px){.welcome-card .mascot-card .orca-dashboard{width:72px;height:54px}}
 @media(prefers-reduced-motion:reduce){.course-overview-card,.section-navigation button{transition:none}.welcome-card .mascot-card .orca-dashboard,.mascot-card .mascot-bubbles{animation:none}}
 
