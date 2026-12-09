@@ -1,22 +1,26 @@
 @media(max-width:860px){
   .access-mode main{display:block;padding:24px 18px}
-  .access-hero{grid-template-columns:minmax(0,1fr);gap:28px;width:min(100%,560px);min-height:0;margin:0 auto;padding:30px}
-  .access-logo{width:164px;margin-bottom:27px}
+  .access-hero{grid-template-columns:minmax(0,1fr);gap:0;width:min(100%,560px);min-height:0;margin:0 auto}
+  .access-copy{padding:34px}
+  .access-brand-row{margin-bottom:34px}
   .access-tagline{font-size:clamp(2rem,7vw,2.8rem)}
-  .access-card{align-self:auto;width:100%;max-width:none;padding:26px}
+  .access-card{align-self:auto;width:100%;max-width:none;padding:30px 34px}
 }
 @media(max-width:560px){
   .access-mode main{padding:14px 12px 22px}
-  .access-hero{gap:23px;padding:23px 19px;border-radius:16px}
-  .access-logo{width:150px;margin-bottom:24px}
+  .access-hero{border-radius:15px}
+  .access-copy{padding:28px 23px 30px}
+  .access-brand-row{gap:11px;margin-bottom:29px}
+  .access-symbol{width:27px;height:14px}
+  .access-brand{font-size:1.55rem}
   .access-kicker{margin-bottom:10px;font-size:.64rem}
   .access-tagline{font-size:clamp(1.8rem,8vw,2.2rem)}
   .access-description{margin-top:13px;font-size:.94rem;line-height:1.55}
-  .access-card{padding:22px 18px;border-radius:14px}
+  .access-card{padding:24px 21px 25px}
   .auth-notice{font-size:.69rem}
 }
 @media(max-width:360px){
-  .access-hero{padding:20px 15px}
-  .access-card{padding:20px 15px}
+  .access-copy{padding:24px 18px 26px}
+  .access-card{padding:22px 17px}
   .auth-tabs button{padding:7px 5px;font-size:.78rem}
 }
