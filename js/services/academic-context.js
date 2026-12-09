@@ -1,4 +1,4 @@
-import { getSemesterCourseOverview } from "./semester-grades.js?v=20261209-9";
+import { getSemesterCourseOverview } from "./semester-grades.js?v=20261209-10";
 
 export function localDateISO(date = new Date()) {
   const year = date.getFullYear();

@@ -1,12 +1,11 @@
-import { esc } from "./html.js?v=20261209-9";
-import { calendarEventId, createId, daysUntil, uniqueCourseNames } from "../services/academic-context.js?v=20261209-9";
+import { esc } from "./html.js?v=20261209-10";
+import { calendarEventId, createId, daysUntil } from "../services/academic-context.js?v=20261209-10";
 
 let displayedMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 const monthLabel = date => new Intl.DateTimeFormat("es-CL", { month: "long", year: "numeric" }).format(date);
 const dateKey = (year, month, day) => `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 
 export function renderCalendar(state, downloads) {
-  const courses = uniqueCourseNames(state);
   const year = displayedMonth.getFullYear(), month = displayedMonth.getMonth();
   const firstWeekday = (new Date(year, month, 1).getDay() + 6) % 7;
   const daysInMonth = new Date(year, month + 1, 0).getDate();
@@ -39,8 +38,7 @@ export function renderCalendar(state, downloads) {
       const linkedTasks = (state.tasks || []).filter(task => task.calendarEventId === calendarEventId(event, index));
       const relative = days === null ? "fecha no disponible" : days < 0 ? "ya pasó" : days === 0 ? "es hoy" : days === 1 ? "es mañana" : `faltan ${days} días`;
       return `<article class="calendar-event-row"><div><strong>${esc(event.t)}</strong><span>${esc(event.r || "Sin ramo asociado")} · ${esc(event.f.split("-").reverse().join("/"))} · ${relative}</span>${linkedTasks.length ? `<small>Planificador: ${linkedTasks.map(task => esc(task.title)).join(", ")}</small>` : ""}</div><div class="calendar-event-actions">${downloads ? `<button type="button" data-a="ics" data-i="${index}">Avisarme</button>` : ""}<button type="button" data-a="delCal" data-i="${index}" aria-label="Quitar fecha">×</button></div></article>`;
-    }).join("") || `<p class="empty-state">Aún no hay pruebas ni entregas. Agrega fechas para verlas aquí.</p>`}</div>
-    <form id="calendar-form" class="calendar-add-form"><label>Evaluación o entrega<input id="ct" name="title" placeholder="Ej.: Prueba 1" required></label><label>Ramo<select id="cr" name="course"><option value="">Sin ramo asociado</option>${courses.map(course => `<option value="${esc(course)}">${esc(course)}</option>`).join("")}</select></label><label>Fecha<input id="cf" name="date" type="date" required></label><button type="submit" data-a="addCal">Agregar fecha</button></form>
+    }).join("") || `<p class="empty-state">Aún no hay pruebas ni entregas. Agrégalas desde Planificador para verlas aquí.</p>`}</div>
   </section>`;
 }
 

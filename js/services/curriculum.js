@@ -1,6 +1,6 @@
-import { nuevo } from "./calculations.js?v=20261209-9";
-import { createId } from "./academic-context.js?v=20261209-9";
-import { getSemesterCourseOverview } from "./semester-grades.js?v=20261209-9";
+import { nuevo } from "./calculations.js?v=20261209-10";
+import { createId } from "./academic-context.js?v=20261209-10";
+import { getSemesterCourseOverview } from "./semester-grades.js?v=20261209-10";
 
 const normalize = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLocaleLowerCase();
 

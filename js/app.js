@@ -1,32 +1,32 @@
-import { state as S, createInitialState } from "./services/state.js?v=20261209-9";
-import { loadState, saveState } from "./services/storage.js?v=20261209-9";
+import { state as S, createInitialState } from "./services/state.js?v=20261209-10";
+import { loadState, saveState } from "./services/storage.js?v=20261209-10";
 import {
   currentLocalProfile,
   profileDataKey,
   signOutLocalProfile,
   deleteLocalProfile
-} from "./services/local-auth.js?v=20261209-9";
-import { createId } from "./services/academic-context.js?v=20261209-9";
-import { calculateSemesterGrades } from "./modules/grades.js?v=20261209-9";
-import { renderHome } from "./modules/home.js?v=20261209-9";
-import { renderLoginForm, handleLoginSubmit } from "./modules/login.js?v=20261209-9";
-import { renderRegistrationForm, handleCampusChange, handleRegistrationSubmit } from "./modules/registration.js?v=20261209-9";
-import { renderProfileWelcome } from "./modules/profile.js?v=20261209-9";
-import { renderDashboard } from "./modules/dashboard.js?v=20261209-9";
-import { renderCourseEntry, handleCourseAction } from "./modules/courses.js?v=20261209-9";
-import { renderGradeDetails, updateGradeInput } from "./modules/grades.js?v=20261209-9";
-import { renderSemesterJourney, renderSemesterNudge, renderSemesterToolbar } from "./modules/semesters.js?v=20261209-9";
-import { renderCalendar, handleCalendarAction } from "./modules/calendar.js?v=20261209-9";
-import { renderSectionNavigation } from "./modules/navigation.js?v=20261209-9";
-import { renderHomeDashboard } from "./modules/home-dashboard.js?v=20261209-9";
-import { renderPlanner, handlePlannerAction, handlePlannerSubmit } from "./modules/planner.js?v=20261209-9";
-import { renderHistory } from "./modules/history.js?v=20261209-9";
-import { renderCurriculum, handleCurriculumAction, handleCurriculumSubmit } from "./modules/curriculum.js?v=20261209-9";
-import { renderMentor } from "./modules/mentor.js?v=20261209-9";
-import { answerMentorQuestion } from "./services/mentor-rules.js?v=20261209-9";
-import { nuevo } from "./services/calculations.js?v=20261209-9";
-import { curriculumForProfile } from "./services/curricula.js?v=20261209-9";
-import { curriculumCourseAttempts, curriculumPrerequisiteInfo, isRealCurriculumAttempt, syncCurriculumCourses } from "./services/curriculum.js?v=20261209-9";
+} from "./services/local-auth.js?v=20261209-10";
+import { createId } from "./services/academic-context.js?v=20261209-10";
+import { calculateSemesterGrades } from "./modules/grades.js?v=20261209-10";
+import { renderHome } from "./modules/home.js?v=20261209-10";
+import { renderLoginForm, handleLoginSubmit } from "./modules/login.js?v=20261209-10";
+import { renderRegistrationForm, handleCampusChange, handleRegistrationSubmit } from "./modules/registration.js?v=20261209-10";
+import { renderProfileWelcome } from "./modules/profile.js?v=20261209-10";
+import { renderDashboard } from "./modules/dashboard.js?v=20261209-10";
+import { renderCourseEntry, handleCourseAction } from "./modules/courses.js?v=20261209-10";
+import { renderGradeDetails, updateGradeInput } from "./modules/grades.js?v=20261209-10";
+import { renderSemesterJourney, renderSemesterNudge, renderSemesterToolbar } from "./modules/semesters.js?v=20261209-10";
+import { renderCalendar, handleCalendarAction } from "./modules/calendar.js?v=20261209-10";
+import { renderSectionNavigation } from "./modules/navigation.js?v=20261209-10";
+import { renderHomeDashboard } from "./modules/home-dashboard.js?v=20261209-10";
+import { renderPlanner, handlePlannerAction, handlePlannerSubmit } from "./modules/planner.js?v=20261209-10";
+import { renderHistory } from "./modules/history.js?v=20261209-10";
+import { renderCurriculum, handleCurriculumAction, handleCurriculumSubmit } from "./modules/curriculum.js?v=20261209-10";
+import { renderMentor } from "./modules/mentor.js?v=20261209-10";
+import { answerMentorQuestion } from "./services/mentor-rules.js?v=20261209-10";
+import { nuevo } from "./services/calculations.js?v=20261209-10";
+import { curriculumForProfile } from "./services/curricula.js?v=20261209-10";
+import { curriculumCourseAttempts, curriculumPrerequisiteInfo, isRealCurriculumAttempt, syncCurriculumCourses } from "./services/curriculum.js?v=20261209-10";
 
 if (!window.claude) {
   window.claude = {
@@ -280,14 +280,6 @@ document.querySelector("main").addEventListener("click", async event => {
   else if (button.dataset.a === "addCal" && !calendarResult.save) return;
 });
 
-$("cal").addEventListener("submit", event => {
-  if (event.target.id !== "calendar-form") return;
-  event.preventDefault();
-  const submit = event.target.querySelector('[data-a="addCal"]');
-  const result = handleCalendarAction(submit, S, descargas);
-  if (result.save) cambio();
-});
-
 $("top").addEventListener("change", event => {
   if (event.target.id === "enrollment-sem") {
     S.enrollmentSem = Number(event.target.value);
@@ -424,6 +416,13 @@ $("app").addEventListener("click", event => {
 });
 
 $("app").addEventListener("submit", event => {
+  if (event.target.id === "calendar-form") {
+    event.preventDefault();
+    const submit = event.target.querySelector('[data-a="addCal"]');
+    const result = handleCalendarAction(submit, S, descargas);
+    if (result.save) cambio();
+    return;
+  }
   if (event.target.id === "mentor-form") {
     event.preventDefault();
     const form = new FormData(event.target);

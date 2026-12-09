@@ -1,5 +1,5 @@
-import { calendarEventId, createId, daysUntil, localDateISO, uniqueCourseNames } from "../services/academic-context.js?v=20261209-9";
-import { esc } from "./html.js?v=20261209-9";
+import { calendarEventId, createId, daysUntil, localDateISO, uniqueCourseNames } from "../services/academic-context.js?v=20261209-10";
+import { esc } from "./html.js?v=20261209-10";
 
 const priorities = { high: "Alta", medium: "Media", low: "Baja" };
 const dateLabel = date => date ? date.split("-").reverse().join("/") : "Sin fecha";
@@ -17,6 +17,12 @@ function renderTask(task, state) {
   </article>`;
 }
 
+function renderEvaluation(event, index) {
+  const days = daysUntil(event.f);
+  const relative = days === null ? "fecha no disponible" : days < 0 ? "ya pasó" : days === 0 ? "es hoy" : days === 1 ? "es mañana" : `faltan ${days} días`;
+  return `<article class="planner-evaluation-row"><div><strong>${esc(event.t)}</strong><span>${esc(event.r || "Sin ramo asociado")} · ${dateLabel(event.f)} · ${relative}</span></div><button type="button" data-a="delCal" data-i="${index}" aria-label="Eliminar evaluación ${esc(event.t)}">Quitar</button></article>`;
+}
+
 export function renderPlanner(state) {
   const tasks = Array.isArray(state.tasks) ? state.tasks : [];
   const editing = tasks.find(task => task.id === state.taskEditId);
@@ -32,9 +38,15 @@ export function renderPlanner(state) {
   const completed = tasks.filter(task => task.status === "completed");
   const sort = list => list.slice().sort((a, b) => a.due.localeCompare(b.due) || ({ high: 0, medium: 1, low: 2 }[a.priority] - ({ high: 0, medium: 1, low: 2 }[b.priority])));
   const eventOptions = state.cal.map((event, index) => `<option value="${esc(calendarEventId(event, index))}" ${editing?.calendarEventId === calendarEventId(event, index) ? "selected" : ""}>${esc(event.t)} · ${dateLabel(event.f)}</option>`).join("");
+  const eventRows = state.cal.map((event, index) => ({ event, index })).sort((a, b) => a.event.f.localeCompare(b.event.f));
   return `<section class="planner-view" aria-labelledby="planner-title">
     <p class="eyebrow">ORGANIZA TU ESTUDIO</p><h2 id="planner-title">Planificador</h2>
     <p class="planner-summary">${dueToday.length} tarea${dueToday.length === 1 ? "" : "s"} para hoy · ${dueWeek.length} para el resto de la semana.</p>
+    <section class="planner-evaluations" aria-labelledby="planner-evaluations-title">
+      <div class="planner-section-heading"><div><p class="eyebrow">FECHAS IMPORTANTES</p><h3 id="planner-evaluations-title">Pruebas y entregas</h3><p>Agrega aquí tus evaluaciones; aparecerán ordenadas por mes en Calendario.</p></div></div>
+      <form id="calendar-form" class="calendar-add-form planner-calendar-form"><label>Evaluación o entrega<input id="ct" name="title" placeholder="Ej.: Prueba 1" required></label><label>Ramo<select id="cr" name="course"><option value="">Sin ramo asociado</option>${courses.map(course => `<option value="${esc(course)}">${esc(course)}</option>`).join("")}</select></label><label>Fecha<input id="cf" name="date" type="date" required></label><button type="submit" data-a="addCal">Agregar fecha</button></form>
+      <div class="planner-evaluation-list">${eventRows.map(({ event, index }) => renderEvaluation(event, index)).join("") || `<p class="empty-state">Aún no hay pruebas ni entregas. Agrégalas aquí para verlas en Calendario.</p>`}</div>
+    </section>
     <form id="task-form" class="planner-form">
       <h3>${editing ? "Editar tarea" : "Crear tarea"}</h3>
       <input type="hidden" name="id" value="${esc(editing?.id || "")}">
