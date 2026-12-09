@@ -1,4 +1,4 @@
-import { signInLocalProfile } from "../services/local-auth.js?v=20261209-6";
+import { signInLocalProfile } from "../services/local-auth.js?v=20261209-7";
 
 export function renderLoginForm() {
   return `

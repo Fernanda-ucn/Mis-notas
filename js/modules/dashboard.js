@@ -1,6 +1,6 @@
-import { f } from "../services/calculations.js?v=20261209-6";
-import { getSemesterCourseOverview } from "../services/semester-grades.js?v=20261209-6";
-import { esc } from "./html.js?v=20261209-6";
+import { f } from "../services/calculations.js?v=20261209-7";
+import { getSemesterCourseOverview } from "../services/semester-grades.js?v=20261209-7";
+import { esc } from "./html.js?v=20261209-7";
 
 export function renderDashboard(semester, courseFilter) {
   const overview = semester.r.map(course => getSemesterCourseOverview(course, semester));

@@ -1,7 +1,7 @@
-import { f, num } from "../services/calculations.js?v=20261209-6";
-import { getSemesterCourseOverview } from "../services/semester-grades.js?v=20261209-6";
-import { curriculumCourseAttempts } from "../services/curriculum.js?v=20261209-6";
-import { esc } from "./html.js?v=20261209-6";
+import { f, num } from "../services/calculations.js?v=20261209-7";
+import { getSemesterCourseOverview } from "../services/semester-grades.js?v=20261209-7";
+import { curriculumCourseAttempts } from "../services/curriculum.js?v=20261209-7";
+import { esc } from "./html.js?v=20261209-7";
 
 const labels = { approved: "Aprobado", failed: "Reprobado", pending: "Pendiente", "in-progress": "En curso" };
 

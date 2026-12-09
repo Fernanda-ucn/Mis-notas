@@ -1,6 +1,6 @@
-import { UCN_CAREERS } from "../services/careers.js?v=20261209-6";
-import { createLocalProfile } from "../services/local-auth.js?v=20261209-6";
-import { esc } from "./html.js?v=20261209-6";
+import { UCN_CAREERS } from "../services/careers.js?v=20261209-7";
+import { createLocalProfile } from "../services/local-auth.js?v=20261209-7";
+import { esc } from "./html.js?v=20261209-7";
 
 export function renderRegistrationForm() {
   return `

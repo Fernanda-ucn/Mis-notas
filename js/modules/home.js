@@ -2,7 +2,7 @@ export function renderHome(mode, authForm) {
   return `
     <section class="access-hero" aria-label="Portada de Arco">
       <div class="access-copy">
-        <img class="access-logo" src="./assets/arco-logo.svg?v=20261209-6" width="164" height="104" alt="Arco">
+        <img class="access-logo" src="./assets/arco-logo.svg?v=20261209-7" width="164" height="104" alt="Arco">
         <p class="access-kicker">ORGANIZACIÓN ACADÉMICA</p>
         <h1 class="access-tagline">Tu vida universitaria,<br>organizada.</h1>
         <p class="access-description">Organiza tus ramos, registra tus notas y planifica tu avance académico.</p>

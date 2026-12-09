@@ -1,7 +1,7 @@
-import { createId } from "../services/academic-context.js?v=20261209-6";
-import { nuevo } from "../services/calculations.js?v=20261209-6";
-import { curriculumCourseAttempts, curriculumPrerequisiteInfo, curriculumProgress, curriculumStatus, isRealCurriculumAttempt } from "../services/curriculum.js?v=20261209-6";
-import { esc } from "./html.js?v=20261209-6";
+import { createId } from "../services/academic-context.js?v=20261209-7";
+import { nuevo } from "../services/calculations.js?v=20261209-7";
+import { curriculumCourseAttempts, curriculumPrerequisiteInfo, curriculumProgress, curriculumStatus, isRealCurriculumAttempt } from "../services/curriculum.js?v=20261209-7";
+import { esc } from "./html.js?v=20261209-7";
 
 const statusLabels = { approved: "Aprobado", "in-progress": "Inscrito", pending: "Pendiente", failed: "Reprobado · por repetir", available: "Disponible", blocked: "Bloqueado por prerrequisito", unknown: "Revisar prerrequisitos", "attempt-limit": "Revisar oportunidades" };
 
