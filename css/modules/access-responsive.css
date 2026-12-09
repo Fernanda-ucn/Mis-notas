@@ -1,21 +1,17 @@
 @media(max-width:860px){
   .access-mode main{display:block;padding:24px 18px}
   .access-hero{grid-template-columns:minmax(0,1fr);gap:28px;width:min(100%,560px);min-height:0;margin:0 auto;padding:30px}
-  .access-brand-row{margin-bottom:28px}
+  .access-logo{width:164px;margin-bottom:27px}
   .access-tagline{font-size:clamp(2rem,7vw,2.8rem)}
-  .orca-scene{margin-top:27px}
   .access-card{align-self:auto;width:100%;max-width:none;padding:26px}
 }
 @media(max-width:560px){
   .access-mode main{padding:14px 12px 22px}
   .access-hero{gap:23px;padding:23px 19px;border-radius:16px}
-  .access-brand-row{gap:10px;margin-bottom:23px}
-  .access-brand-mark{width:36px;height:36px}
-  .access-brand{font-size:1.55rem}
+  .access-logo{width:150px;margin-bottom:24px}
   .access-kicker{margin-bottom:10px;font-size:.64rem}
   .access-tagline{font-size:clamp(1.8rem,8vw,2.2rem)}
   .access-description{margin-top:13px;font-size:.94rem;line-height:1.55}
-  .orca-scene{margin-top:23px;padding:13px 4px}
   .access-card{padding:22px 18px;border-radius:14px}
   .auth-notice{font-size:.69rem}
 }

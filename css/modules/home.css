@@ -4,17 +4,10 @@
 .access-mode #top{width:min(100%,1120px);margin:0 auto}
 .access-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,440px);align-items:stretch;gap:clamp(32px,6vw,76px);width:100%;min-height:600px;padding:clamp(34px,6vw,76px);border:1px solid #dce4e9;border-radius:24px;background:#fff;box-shadow:0 16px 42px rgba(16,36,55,.07)}
 .access-copy{display:flex;align-items:flex-start;flex-direction:column;justify-content:center;min-width:0;padding:0 0 0 2px;color:#102437}
-.access-brand-row{display:flex;align-items:center;gap:13px;margin-bottom:46px}
-.access-brand-mark{position:relative;display:grid;width:42px;height:42px;place-items:center;border-radius:12px;background:#102c43}
-.access-brand-mark span{display:block;width:19px;height:9px;border-radius:85% 20% 75% 35%;background:#fff;transform:rotate(-38deg)}
-.access-brand{margin:0;color:#102c43;font:750 1.72rem/1 "Segoe UI",Arial,sans-serif;letter-spacing:-.055em}
+.access-logo{display:block;width:min(100%,182px);height:auto;margin:0 0 36px;object-fit:contain}
 .access-kicker{margin:0 0 13px;color:#087f89;font-size:.7rem;font-weight:750;letter-spacing:.14em}
 .access-tagline{max-width:550px;margin:0;color:#102c43;font:650 clamp(2rem,4vw,3.15rem)/1.08 "Segoe UI",Arial,sans-serif;letter-spacing:-.045em}
 .access-description{max-width:430px;margin:18px 0 0;color:#536574;font-size:1.03rem;line-height:1.65}
-.orca-scene{display:flex;align-items:center;gap:13px;width:100%;max-width:360px;margin-top:clamp(38px,7vw,76px);padding:17px 19px;border-top:1px solid #e0e8eb}
-.orca-mark{position:relative;display:grid;width:38px;height:38px;flex:none;place-items:center;border-radius:10px;background:#102c43}
-.orca-mark::after{display:block;width:18px;height:9px;border-radius:85% 20% 75% 35%;background:#fff;content:"";transform:rotate(-38deg)}
-.orca-caption{color:#6a7c88;font-size:.65rem;font-weight:700;letter-spacing:.12em}
 .access-card{align-self:center;width:100%;padding:clamp(24px,3vw,36px);border:1px solid #dce4e9;border-radius:18px;background:#fff;color:#102c43;box-shadow:0 8px 24px rgba(16,36,55,.055)}
 .access-card h2{margin:0;color:#102c43;font:650 clamp(1.45rem,2.4vw,1.8rem)/1.2 "Segoe UI",Arial,sans-serif;letter-spacing:-.035em}
 @media(prefers-reduced-motion:reduce){.access-mode *{scroll-behavior:auto!important;transition:none!important}}
